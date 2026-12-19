@@ -39,33 +39,6 @@ export function setBaudRate(baudRate: number): void {
     window.localStorage.setItem(BAUD_RATE_STORAGE_KEY, String(baudRate));
 }
 
-export const SIGNAL_MODE_OPTIONS = ["none", "dtr-rts", "hardware"] as const;
-export type SignalMode = (typeof SIGNAL_MODE_OPTIONS)[number];
-
-const SIGNAL_MODE_STORAGE_KEY = "web-serial-signal-mode";
-const PADDING_STORAGE_KEY = "web-serial-padding";
-
-export function getSignalMode(): SignalMode {
-    if (typeof window === "undefined") return "none";
-    const stored = window.localStorage.getItem(SIGNAL_MODE_STORAGE_KEY);
-    return (SIGNAL_MODE_OPTIONS as readonly string[]).includes(stored ?? "") ? (stored as SignalMode) : "none";
-}
-
-export function setSignalMode(mode: SignalMode): void {
-    if (typeof window === "undefined") return;
-    window.localStorage.setItem(SIGNAL_MODE_STORAGE_KEY, mode);
-}
-
-export function getPaddingEnabled(): boolean {
-    if (typeof window === "undefined") return false;
-    return window.localStorage.getItem(PADDING_STORAGE_KEY) === "true";
-}
-
-export function setPaddingEnabled(enabled: boolean): void {
-    if (typeof window === "undefined") return;
-    window.localStorage.setItem(PADDING_STORAGE_KEY, String(enabled));
-}
-
 /**
  * Porta já autorizada anteriormente, recuperada em silêncio (sem diálogo).
  * Como a loja tem uma única impressora, usamos a única porta concedida.
@@ -130,9 +103,6 @@ const RESET_SETTLE_MS = 300;
  */
 const DRAIN_MARGIN_MS = 600;
 
-// NUL é ignorado em ESC/POS: se a impressora descarta um número fixo de bytes nas pontas, perde o enchimento.
-const PADDING = new Uint8Array(128);
-
 const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /** Envia bytes ESC/POS para a impressora: abre a porta, escreve e fecha. */
@@ -156,36 +126,23 @@ async function writeToPort(
     bytes: Uint8Array,
     { baudRate = getBaudRate() }: { baudRate?: number }
 ): Promise<void> {
-    const signalMode = getSignalMode();
-    const padding = getPaddingEnabled();
-
-    await port.open({ baudRate, flowControl: signalMode === "hardware" ? "hardware" : "none" });
+    await port.open({ baudRate });
 
     try {
         if (!port.writable) {
             throw new Error("Porta serial aberta mas sem canal de escrita");
         }
 
-        if (signalMode !== "none") {
-            await port.setSignals({ dataTerminalReady: true, requestToSend: true });
-        }
-
         await delay(PORT_SETTLE_MS);
 
         const writer = port.writable.getWriter();
         try {
-            if (padding) {
-                await writer.write(PADDING);
-            }
             const chunks = splitAfterInitialize(bytes);
             for (const [index, chunk] of chunks.entries()) {
                 await writer.write(chunk);
                 if (index === 0 && chunks.length > 1) {
                     await delay(RESET_SETTLE_MS);
                 }
-            }
-            if (padding) {
-                await writer.write(PADDING);
             }
             await writer.close();
             await delay(DRAIN_MARGIN_MS);
