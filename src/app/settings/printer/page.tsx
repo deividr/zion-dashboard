@@ -253,7 +253,7 @@ export default function PrinterSettingsPage() {
                             customerPhone: "(11) 99999-9999",
                             items: [
                                 { name: "Pasta ao Pesto", quantity: 1, unit: "un", price: 3500 },
-                                { name: "Nhoque", quantity: 500, unit: "g", price: 2500 },
+                                { name: "Nhoque", quantity: 0.5, unit: "kg", price: 2500 },
                             ],
                             subtotal: 6000,
                             deliveryFee: 500,

@@ -205,8 +205,8 @@ export function createReceipt(data: {
     const codepage = toCodepage(data.codepage || "cp850");
 
     // Colunas da tabela de itens dimensionadas pela largura do papel.
-    const valueCol = width >= 42 ? 11 : 8;
-    const qtyCol = width >= 42 ? 7 : 6;
+    const valueCol = width >= 42 ? 10 : 8;
+    const qtyCol = width >= 42 ? 10 : 9;
     const nameCol = width - valueCol - qtyCol;
     // Largura da coluna esquerda dos totais (label) = tudo menos o valor.
     const labelCol = width - valueCol;
@@ -263,7 +263,7 @@ export function createReceipt(data: {
     for (const item of data.items) {
         const maxName = nameCol - 2;
         const name = item.name.length > maxName ? item.name.substring(0, maxName) + ".." : item.name;
-        const qty = `${item.quantity}${item.unit}`;
+        const qty = formatQuantity(item.quantity, item.unit);
         const price = formatCurrency(item.price);
         encoder.line(name.padEnd(nameCol) + qty.padStart(qtyCol) + price.padStart(valueCol));
     }
@@ -318,6 +318,10 @@ export function hexToBytes(hex: string): Uint8Array {
         bytes[i] = parseInt(clean.substring(i * 2, i * 2 + 2), 16);
     }
     return bytes;
+}
+
+export function formatQuantity(quantity: number, unit: string): string {
+    return `${quantity.toLocaleString("pt-BR", { maximumFractionDigits: 3 })} ${unit}`;
 }
 
 function centerText(text: string, columns: number): string {

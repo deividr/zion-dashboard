@@ -1,5 +1,6 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { OrderTicketData } from "@/hooks/usePrintTicket";
+import { formatQuantity } from "@/lib/esc-pos";
 
 interface OrderTicketPreviewProps {
     data: OrderTicketData;
@@ -50,10 +51,7 @@ export function OrderTicketPreview({ data }: OrderTicketPreviewProps) {
                     {data.items.map((item, index) => (
                         <div key={index} className="grid grid-cols-12 gap-1">
                             <span className="col-span-6 truncate">{item.name}</span>
-                            <span className="col-span-2 text-right">
-                                {item.quantity}
-                                {item.unit}
-                            </span>
+                            <span className="col-span-2 text-right">{formatQuantity(item.quantity, item.unit)}</span>
                             <span className="col-span-4 text-right">{formatCurrency(item.price)}</span>
                         </div>
                     ))}

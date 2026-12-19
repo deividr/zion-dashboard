@@ -19,8 +19,7 @@ export function orderToTicketData(order: Order): OrderTicketData {
         customerPhone: order.customer?.phone,
         items: order.products.map((p) => ({
             name: p.name,
-            quantity: p.quantity,
-            unit: p.unityType === "UN" ? "un" : p.unityType === "LT" ? "ml" : "g",
+            ...ticketQuantity(p.unityType, p.quantity),
             price: p.price,
         })),
         subtotal,
@@ -36,4 +35,10 @@ export function orderToTicketData(order: Order): OrderTicketData {
 function formatPickupDate(date: Date): string {
     const weekday = format(date, "EEEE", { locale: ptBR }).slice(0, 3);
     return `${format(date, "dd/MM/yyyy")} (${weekday})`.toUpperCase();
+}
+
+function ticketQuantity(unityType: string, quantity: number): { quantity: number; unit: string } {
+    if (unityType === "UN") return { quantity, unit: "un" };
+    if (unityType === "LT") return { quantity, unit: "ml" };
+    return { quantity: quantity / 1000, unit: "kg" };
 }
