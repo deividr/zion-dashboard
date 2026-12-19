@@ -33,6 +33,7 @@ interface QZTray {
 export interface OrderTicketData {
     orderNumber: string;
     date: string;
+    pickupDate?: string;
     customerName?: string;
     customerPhone?: string;
     items: Array<{
@@ -166,6 +167,7 @@ export function usePrintTicket() {
                     storeName: "LaBuonapasta",
                     orderNumber: data.orderNumber,
                     date: data.date,
+                    pickupDate: data.pickupDate,
                     customerName: data.customerName,
                     customerPhone: data.customerPhone,
                     items: data.items,

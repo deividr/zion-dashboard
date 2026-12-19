@@ -298,6 +298,7 @@ export default function PrinterSettingsPage() {
                             data={{
                                 orderNumber: "001",
                                 date: new Date().toLocaleString("pt-BR"),
+                                pickupDate: "23/12/2026 (QUA)",
                                 customerName: "João Silva",
                                 customerPhone: "(11) 99999-9999",
                                 items: [

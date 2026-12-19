@@ -109,6 +109,16 @@ export class EscPosEncoder {
         return this.raw(ESC, 0x21, on ? 0x20 : 0x00);
     }
 
+    printMode({
+        doubleWidth = false,
+        doubleHeight = false,
+        emphasized = false,
+    }: { doubleWidth?: boolean; doubleHeight?: boolean; emphasized?: boolean } = {}): this {
+        this.doubleWidthOn = doubleWidth;
+        const flags = (emphasized ? 0x08 : 0) | (doubleHeight ? 0x10 : 0) | (doubleWidth ? 0x20 : 0);
+        return this.raw(ESC, 0x21, flags);
+    }
+
     big(on: boolean = true): this {
         this.doubleWidthOn = on;
         return this.raw(ESC, 0x21, on ? 0x30 : 0x00);
@@ -169,6 +179,7 @@ export function createReceipt(data: {
     phone?: string;
     orderNumber: string;
     date: string;
+    pickupDate?: string;
     customerName?: string;
     customerPhone?: string;
     items: Array<{
@@ -222,9 +233,19 @@ export function createReceipt(data: {
         encoder.line(centerText(data.phone, width));
     }
 
-    encoder.feed(1);
+    encoder.line("-".repeat(width));
 
-    encoder.bold(true).line(`Pedido: ${data.orderNumber}`).line(`Data: ${data.date}`).bold(false);
+    encoder
+        .printMode({ doubleWidth: true, doubleHeight: true, emphasized: true })
+        .line(centerText(data.orderNumber, Math.floor(width / 2)));
+
+    if (data.pickupDate) {
+        encoder.printMode({ doubleHeight: true, emphasized: true }).line(`RETIRA: ${data.pickupDate}`);
+    }
+
+    encoder.printMode().line("-".repeat(width));
+
+    encoder.line(`Pedido em: ${data.date}`);
 
     if (data.customerName) {
         encoder.line(`Cliente: ${data.customerName}`);

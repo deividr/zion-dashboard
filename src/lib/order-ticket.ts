@@ -1,3 +1,5 @@
+import { format } from "date-fns";
+import { ptBR } from "date-fns/locale";
 import type { Order } from "@/domains";
 import type { OrderTicketData } from "@/hooks/usePrintTicket";
 
@@ -12,6 +14,7 @@ export function orderToTicketData(order: Order): OrderTicketData {
     return {
         orderNumber: order.number.toString().padStart(4, "0"),
         date: new Date(order.createdAt).toLocaleString("pt-BR"),
+        pickupDate: formatPickupDate(new Date(order.pickupDate)),
         customerName: order.customer?.name,
         customerPhone: order.customer?.phone,
         items: order.products.map((p) => ({
@@ -28,4 +31,9 @@ export function orderToTicketData(order: Order): OrderTicketData {
         // Serve de lembrete para o entregador cobrar na entrega.
         paymentMethod: "Pendente",
     };
+}
+
+function formatPickupDate(date: Date): string {
+    const weekday = format(date, "EEEE", { locale: ptBR }).slice(0, 3);
+    return `${format(date, "dd/MM/yyyy")} (${weekday})`.toUpperCase();
 }

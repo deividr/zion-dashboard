@@ -1,4 +1,4 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { OrderTicketData } from "@/hooks/usePrintTicket";
 
 interface OrderTicketPreviewProps {
@@ -17,12 +17,13 @@ export function OrderTicketPreview({ data }: OrderTicketPreviewProps) {
         <Card className="mx-auto max-w-[320px] font-mono text-xs">
             <CardHeader className="pb-2">
                 <CardTitle className="text-center text-lg font-bold">LaBuonapasta</CardTitle>
-                <CardDescription className="text-center">Pedido #{data.orderNumber}</CardDescription>
             </CardHeader>
             <CardContent className="space-y-2">
-                <div className="text-center text-muted-foreground">
-                    <p>{data.date}</p>
+                <div className="border-b border-t border-dashed py-2">
+                    <p className="text-center text-3xl font-bold">{data.orderNumber}</p>
+                    {data.pickupDate && <p className="text-base font-bold">RETIRA: {data.pickupDate}</p>}
                 </div>
+                <p>Pedido em: {data.date}</p>
 
                 {data.customerName && (
                     <div className="border-b border-t border-dashed py-2">
