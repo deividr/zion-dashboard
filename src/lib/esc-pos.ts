@@ -4,9 +4,12 @@ const ESC = 0x1b;
 const GS = 0x1d;
 const LF = 0x0a;
 
+export type CommandSet = "escpos" | "daruma";
+
 export interface EscPosOptions {
     width?: number;
     codepage?: string;
+    commandSet?: CommandSet;
 }
 
 // Comando ESC t n para selecionar a tabela de caracteres na impressora.
@@ -31,10 +34,12 @@ export class EscPosEncoder {
     private bytes: number[] = [];
     private width: number;
     private currentCodepage: Codepage;
+    private commandSet: CommandSet;
 
     constructor(options: EscPosOptions = {}) {
         this.width = options.width || COLUMNS_BY_PAPER_WIDTH[80];
         this.currentCodepage = toCodepage(options.codepage || "cp850");
+        this.commandSet = options.commandSet ?? "escpos";
     }
 
     private raw(...values: number[]): this {
@@ -110,6 +115,10 @@ export class EscPosEncoder {
     }
 
     cutPartial(): this {
+        // A DR800 no modo Daruma não reconhece GS V e imprime lixo no lugar do corte.
+        if (this.commandSet === "daruma") {
+            return this.raw(ESC, 0x6d);
+        }
         return this.raw(GS, 0x56, 0x01);
     }
 
@@ -170,6 +179,7 @@ export function createReceipt(data: {
     openDrawer?: boolean;
     width?: number;
     codepage?: string;
+    commandSet?: CommandSet;
 }): string {
     const width = data.width ?? COLUMNS_BY_PAPER_WIDTH[80];
     const codepage = toCodepage(data.codepage || "cp850");
@@ -181,20 +191,29 @@ export function createReceipt(data: {
     // Largura da coluna esquerda dos totais (label) = tudo menos o valor.
     const labelCol = width - valueCol;
 
-    const encoder = new EscPosEncoder({ width, codepage });
+    const commandSet = data.commandSet ?? "escpos";
+    const encoder = new EscPosEncoder({ width, codepage, commandSet });
 
-    encoder.initialize().codepage(codepage);
+    encoder.initialize();
+    // No modo Daruma o ESC t é ignorado: a impressora fica em Latin-1, por isso a codepage vem da configuração.
+    if (commandSet === "escpos") {
+        encoder.codepage(codepage);
+    }
 
-    encoder.alignCenter().big(true).line(data.storeName).big(false);
+    // Centraliza com espaços: na Daruma o ESC a engole o texto que vem depois.
+    encoder
+        .big(true)
+        .line(centerText(data.storeName, Math.floor(width / 2)))
+        .big(false);
 
     if (data.address) {
-        encoder.line(data.address);
+        encoder.line(centerText(data.address, width));
     }
     if (data.phone) {
-        encoder.line(data.phone);
+        encoder.line(centerText(data.phone, width));
     }
 
-    encoder.feed(1).alignLeft();
+    encoder.feed(1);
 
     encoder.bold(true).line(`Pedido: ${data.orderNumber}`).line(`Data: ${data.date}`).bold(false);
 
@@ -241,7 +260,7 @@ export function createReceipt(data: {
         encoder.line(`Pagamento: ${data.paymentMethod}`);
     }
 
-    encoder.feed(3).alignCenter().line("Obrigado pela preferência!");
+    encoder.feed(3).line(centerText("Obrigado pela preferência!", width));
 
     if (data.cutPaper !== false) {
         encoder.cut();
@@ -291,6 +310,11 @@ export function toBytesLatin1(text: string): Uint8Array {
         bytes[i] = text.charCodeAt(i) & 0xff;
     }
     return bytes;
+}
+
+function centerText(text: string, columns: number): string {
+    const padding = Math.max(0, Math.floor((columns - text.length) / 2));
+    return " ".repeat(padding) + text;
 }
 
 function formatCurrency(cents: number): string {

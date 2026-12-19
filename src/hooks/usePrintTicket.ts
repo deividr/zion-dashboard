@@ -177,6 +177,7 @@ export function usePrintTicket() {
                     cutPaper: config.cutPaper,
                     openDrawer: config.openDrawer,
                     width: columnsForPaperWidth(config.paperWidth),
+                    commandSet: config.commandSet,
                     codepage: config.codepage,
                 });
 

@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { usePrinterStore } from "@/stores/printer-store";
 import { usePrintTicket } from "@/hooks/usePrintTicket";
 import { useToast } from "@/hooks/use-toast";
-import { toBytesLatin1 } from "@/lib/esc-pos";
+import { toBytesLatin1, type CommandSet } from "@/lib/esc-pos";
 import {
     BAUD_RATE_OPTIONS,
     describePort,
@@ -210,6 +210,22 @@ export default function PrinterSettingsPage() {
                                 value={config.copies}
                                 onChange={(e) => setConfig({ copies: parseInt(e.target.value) || 1 })}
                             />
+                        </div>
+
+                        <div className="space-y-2">
+                            <Label htmlFor="command-set">Conjunto de comandos</Label>
+                            <Select
+                                value={config.commandSet}
+                                onValueChange={(value) => setConfig({ commandSet: value as CommandSet })}
+                            >
+                                <SelectTrigger id="command-set">
+                                    <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="escpos">ESC/POS (Bematech e similares)</SelectItem>
+                                    <SelectItem value="daruma">Daruma (DR800 em modo Daruma)</SelectItem>
+                                </SelectContent>
+                            </Select>
                         </div>
 
                         <div className="space-y-2">

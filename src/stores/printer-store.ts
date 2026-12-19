@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import type { CommandSet } from "@/lib/esc-pos";
 
 export interface PrinterConfig {
     name: string;
@@ -8,6 +9,7 @@ export interface PrinterConfig {
     cutPaper: boolean;
     openDrawer: boolean;
     codepage: string;
+    commandSet: CommandSet;
 }
 
 interface PrinterState {
@@ -30,6 +32,7 @@ const defaultConfig: PrinterConfig = {
     cutPaper: true,
     openDrawer: false,
     codepage: "cp850",
+    commandSet: "escpos",
 };
 
 export const usePrinterStore = create<PrinterState>()(
@@ -49,6 +52,10 @@ export const usePrinterStore = create<PrinterState>()(
         {
             name: "printer-storage",
             partialize: (state) => ({ config: state.config }),
+            merge: (persisted, current) => ({
+                ...current,
+                config: { ...defaultConfig, ...(persisted as Partial<PrinterState> | undefined)?.config },
+            }),
             skipHydration: true,
         }
     )
