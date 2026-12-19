@@ -40,6 +40,26 @@ const SIGNAL_MODE_LABELS: Record<SignalMode, string> = {
 const TEST_COMMANDS =
     "\x1B@\x1B\x61\x01" + "=== TESTE DE IMPRESSAO ===" + "\x0A\x0A" + "LaBuonapasta" + "\x0A\x0A\x0A\x1D\x56\x01";
 
+const DIAGNOSTIC_COMMANDS =
+    "\x1B@" +
+    "1 inicio\x0A" +
+    "\x1B\x61\x01" +
+    "2 centralizado\x0A" +
+    "\x1B\x61\x00" +
+    "3 depois do centralizado\x0A" +
+    "\x1B\x21\x30" +
+    "4 grande\x0A" +
+    "\x1B\x21\x00" +
+    "5 depois do grande\x0A" +
+    "\x1B\x45\x01" +
+    "6 negrito\x0A" +
+    "\x1B\x45\x00" +
+    "7 depois do negrito\x0A" +
+    "\x1B\x74\x02" +
+    "8 acentos: \x82 \x87 \xC6\x0A" +
+    "9 fim\x0A\x0A\x0A\x0A" +
+    "\x1D\x56\x01";
+
 export default function PrinterSettingsPage() {
     const { config, setConfig, printers, isConnected } = usePrinterStore();
     const { connect, refreshPrinters, printRaw, isPrinting } = usePrintTicket();
@@ -79,6 +99,25 @@ export default function PrinterSettingsPage() {
             toast({ description: "Teste impresso via Web Serial!" });
         } catch (err) {
             console.error("Web Serial test print error:", err);
+            toast({
+                variant: "destructive",
+                description: err instanceof Error ? err.message : "Erro ao imprimir via Web Serial",
+            });
+        } finally {
+            setIsSerialPrinting(false);
+        }
+    };
+
+    const handleSerialDiagnosticPrint = async () => {
+        setIsSerialPrinting(true);
+
+        try {
+            const port = await ensurePrinterPort();
+            setPortLabel(describePort(port));
+            await printToPort(port, toBytesLatin1(DIAGNOSTIC_COMMANDS), { baudRate });
+            toast({ description: "Diagnóstico enviado via Web Serial!" });
+        } catch (err) {
+            console.error("Web Serial diagnostic print error:", err);
             toast({
                 variant: "destructive",
                 description: err instanceof Error ? err.message : "Erro ao imprimir via Web Serial",
@@ -299,6 +338,15 @@ export default function PrinterSettingsPage() {
                             className="w-full"
                         >
                             {isSerialPrinting ? "Imprimindo..." : "Imprimir teste via Web Serial (beta)"}
+                        </Button>
+
+                        <Button
+                            variant="outline"
+                            onClick={handleSerialDiagnosticPrint}
+                            disabled={!serialSupported || isSerialPrinting}
+                            className="w-full"
+                        >
+                            {isSerialPrinting ? "Imprimindo..." : "Imprimir diagnóstico de comandos"}
                         </Button>
 
                         {!serialSupported && (
