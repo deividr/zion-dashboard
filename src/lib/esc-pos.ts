@@ -10,6 +10,7 @@ export interface EscPosOptions {
     width?: number;
     codepage?: string;
     commandSet?: CommandSet;
+    leftMargin?: number;
 }
 
 // Comando ESC t n para selecionar a tabela de caracteres na impressora.
@@ -35,11 +36,14 @@ export class EscPosEncoder {
     private width: number;
     private currentCodepage: Codepage;
     private commandSet: CommandSet;
+    private leftMargin: number;
+    private doubleWidthOn = false;
 
     constructor(options: EscPosOptions = {}) {
         this.width = options.width || COLUMNS_BY_PAPER_WIDTH[80];
         this.currentCodepage = toCodepage(options.codepage || "cp850");
         this.commandSet = options.commandSet ?? "escpos";
+        this.leftMargin = options.leftMargin ?? 0;
     }
 
     private raw(...values: number[]): this {
@@ -72,7 +76,8 @@ export class EscPosEncoder {
     }
 
     line(text: string): this {
-        return this.text(text).newline();
+        const indent = this.doubleWidthOn ? Math.ceil(this.leftMargin / 2) : this.leftMargin;
+        return this.text(" ".repeat(indent) + text).newline();
     }
 
     alignCenter(): this {
@@ -100,10 +105,12 @@ export class EscPosEncoder {
     }
 
     doubleWidth(on: boolean = true): this {
+        this.doubleWidthOn = on;
         return this.raw(ESC, 0x21, on ? 0x20 : 0x00);
     }
 
     big(on: boolean = true): this {
+        this.doubleWidthOn = on;
         return this.raw(ESC, 0x21, on ? 0x30 : 0x00);
     }
 
@@ -180,8 +187,10 @@ export function createReceipt(data: {
     width?: number;
     codepage?: string;
     commandSet?: CommandSet;
+    leftMargin?: number;
 }): string {
-    const width = data.width ?? COLUMNS_BY_PAPER_WIDTH[80];
+    const leftMargin = data.leftMargin ?? 0;
+    const width = (data.width ?? COLUMNS_BY_PAPER_WIDTH[80]) - leftMargin;
     const codepage = toCodepage(data.codepage || "cp850");
 
     // Colunas da tabela de itens dimensionadas pela largura do papel.
@@ -192,7 +201,7 @@ export function createReceipt(data: {
     const labelCol = width - valueCol;
 
     const commandSet = data.commandSet ?? "escpos";
-    const encoder = new EscPosEncoder({ width, codepage, commandSet });
+    const encoder = new EscPosEncoder({ width, codepage, commandSet, leftMargin });
 
     encoder.initialize();
     // No modo Daruma o ESC t é ignorado: a impressora fica em Latin-1, por isso a codepage vem da configuração.

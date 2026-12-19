@@ -45,6 +45,7 @@ export function PrintOrderButtonSerial({ order }: PrintOrderButtonSerialProps) {
                 openDrawer: config.openDrawer,
                 width: columnsForPaperWidth(config.paperWidth),
                 commandSet: config.commandSet,
+                leftMargin: config.leftMargin,
                 codepage: config.codepage,
             });
             const bytes = hexToBytes(receipt);

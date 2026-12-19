@@ -10,6 +10,7 @@ export interface PrinterConfig {
     openDrawer: boolean;
     codepage: string;
     commandSet: CommandSet;
+    leftMargin: number;
 }
 
 interface PrinterState {
@@ -33,6 +34,7 @@ const defaultConfig: PrinterConfig = {
     openDrawer: false,
     codepage: "cp850",
     commandSet: "escpos",
+    leftMargin: 0,
 };
 
 export const usePrinterStore = create<PrinterState>()(

@@ -25,28 +25,10 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Printer, FileText, Settings2, Usb } from "lucide-react";
 import { useHeaderStore } from "@/stores/header-store";
 
+const LEFT_MARGIN_OPTIONS = [0, 1, 2, 3, 4];
+
 const TEST_COMMANDS =
     "\x1B@\x1B\x61\x01" + "=== TESTE DE IMPRESSAO ===" + "\x0A\x0A" + "LaBuonapasta" + "\x0A\x0A\x0A\x1D\x56\x01";
-
-const DIAGNOSTIC_COMMANDS =
-    "\x1B@" +
-    "1 inicio\x0A" +
-    "\x1B\x61\x01" +
-    "2 centralizado\x0A" +
-    "\x1B\x61\x00" +
-    "3 depois do centralizado\x0A" +
-    "\x1B\x21\x30" +
-    "4 grande\x0A" +
-    "\x1B\x21\x00" +
-    "5 depois do grande\x0A" +
-    "\x1B\x45\x01" +
-    "6 negrito\x0A" +
-    "\x1B\x45\x00" +
-    "7 depois do negrito\x0A" +
-    "\x1B\x74\x02" +
-    "8 acentos: \x82 \x87 \xC6\x0A" +
-    "9 fim\x0A\x0A\x0A\x0A" +
-    "\x1D\x56\x01";
 
 export default function PrinterSettingsPage() {
     const { config, setConfig, printers, isConnected } = usePrinterStore();
@@ -83,25 +65,6 @@ export default function PrinterSettingsPage() {
             toast({ description: "Teste impresso via Web Serial!" });
         } catch (err) {
             console.error("Web Serial test print error:", err);
-            toast({
-                variant: "destructive",
-                description: err instanceof Error ? err.message : "Erro ao imprimir via Web Serial",
-            });
-        } finally {
-            setIsSerialPrinting(false);
-        }
-    };
-
-    const handleSerialDiagnosticPrint = async () => {
-        setIsSerialPrinting(true);
-
-        try {
-            const port = await ensurePrinterPort();
-            setPortLabel(describePort(port));
-            await printToPort(port, toBytesLatin1(DIAGNOSTIC_COMMANDS), { baudRate });
-            toast({ description: "Diagnóstico enviado via Web Serial!" });
-        } catch (err) {
-            console.error("Web Serial diagnostic print error:", err);
             toast({
                 variant: "destructive",
                 description: err instanceof Error ? err.message : "Erro ao imprimir via Web Serial",
@@ -202,6 +165,27 @@ export default function PrinterSettingsPage() {
                         </div>
 
                         <div className="space-y-2">
+                            <Label htmlFor="left-margin">Margem esquerda</Label>
+                            <Select
+                                value={config.leftMargin.toString()}
+                                onValueChange={(value) => setConfig({ leftMargin: parseInt(value) })}
+                            >
+                                <SelectTrigger id="left-margin">
+                                    <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {LEFT_MARGIN_OPTIONS.map((columns) => (
+                                        <SelectItem key={columns} value={columns.toString()}>
+                                            {columns === 0
+                                                ? "Nenhuma"
+                                                : `${columns} ${columns === 1 ? "coluna" : "colunas"}`}
+                                        </SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                        </div>
+
+                        <div className="space-y-2">
                             <Label htmlFor="codepage">Codificação</Label>
                             <Select value={config.codepage} onValueChange={(value) => setConfig({ codepage: value })}>
                                 <SelectTrigger id="codepage">
@@ -295,15 +279,6 @@ export default function PrinterSettingsPage() {
                             className="w-full"
                         >
                             {isSerialPrinting ? "Imprimindo..." : "Imprimir teste via Web Serial (beta)"}
-                        </Button>
-
-                        <Button
-                            variant="outline"
-                            onClick={handleSerialDiagnosticPrint}
-                            disabled={!serialSupported || isSerialPrinting}
-                            className="w-full"
-                        >
-                            {isSerialPrinting ? "Imprimindo..." : "Imprimir diagnóstico de comandos"}
                         </Button>
 
                         {!serialSupported && (
