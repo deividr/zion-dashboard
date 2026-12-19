@@ -39,7 +39,9 @@ function formatPickupDate(date: Date): string {
 
 function ticketQuantity(unityType: string, quantity: number): { quantity: number; unit: string } {
     if (unityType === "UN") return { quantity, unit: "un" };
-    if (unityType === "LT")
-        return quantity >= 1000 ? { quantity: quantity / 1000, unit: "L" } : { quantity, unit: "ml" };
-    return { quantity: quantity / 1000, unit: "kg" };
+    return unityType === "LT" ? scaleUnit(quantity, "ml", "L") : scaleUnit(quantity, "g", "kg");
+}
+
+function scaleUnit(quantity: number, unit: string, thousandUnit: string): { quantity: number; unit: string } {
+    return quantity >= 1000 ? { quantity: quantity / 1000, unit: thousandUnit } : { quantity, unit };
 }
