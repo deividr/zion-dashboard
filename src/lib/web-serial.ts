@@ -86,14 +86,14 @@ let queue: Promise<unknown> = Promise.resolve();
  * Medido em cupom real: os primeiros 42–90 bytes se perdiam, o equivalente a
  * 44–94 ms a 9600 baud — junto levavam o `ESC @`, a codepage e o cabeçalho.
  */
-const PORT_SETTLE_MS = 400;
+const PORT_SETTLE_MS = 1500;
 
 /**
  * O `ESC @` reinicia a impressora, e durante o reset ela descarta o que chega.
  * Enviado como bloco próprio, com folga depois, para o cabeçalho não cair nessa
  * janela.
  */
-const RESET_SETTLE_MS = 300;
+const RESET_SETTLE_MS = 1000;
 
 /**
  * Latência de teardown entre o último byte sair daqui e chegar na impressora.
@@ -101,7 +101,7 @@ const RESET_SETTLE_MS = 300;
  * o `feed(3)` e o `GS V` do corte, daí o cupom ficar preso sob a lâmina.
  * É latência fixa, não proporcional ao tamanho: margem constante é o modelo certo.
  */
-const DRAIN_MARGIN_MS = 600;
+const DRAIN_MARGIN_MS = 4000;
 
 const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
