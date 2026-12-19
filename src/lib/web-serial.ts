@@ -39,6 +39,33 @@ export function setBaudRate(baudRate: number): void {
     window.localStorage.setItem(BAUD_RATE_STORAGE_KEY, String(baudRate));
 }
 
+export const SIGNAL_MODE_OPTIONS = ["none", "dtr-rts", "hardware"] as const;
+export type SignalMode = (typeof SIGNAL_MODE_OPTIONS)[number];
+
+const SIGNAL_MODE_STORAGE_KEY = "web-serial-signal-mode";
+const PADDING_STORAGE_KEY = "web-serial-padding";
+
+export function getSignalMode(): SignalMode {
+    if (typeof window === "undefined") return "none";
+    const stored = window.localStorage.getItem(SIGNAL_MODE_STORAGE_KEY);
+    return (SIGNAL_MODE_OPTIONS as readonly string[]).includes(stored ?? "") ? (stored as SignalMode) : "none";
+}
+
+export function setSignalMode(mode: SignalMode): void {
+    if (typeof window === "undefined") return;
+    window.localStorage.setItem(SIGNAL_MODE_STORAGE_KEY, mode);
+}
+
+export function getPaddingEnabled(): boolean {
+    if (typeof window === "undefined") return false;
+    return window.localStorage.getItem(PADDING_STORAGE_KEY) === "true";
+}
+
+export function setPaddingEnabled(enabled: boolean): void {
+    if (typeof window === "undefined") return;
+    window.localStorage.setItem(PADDING_STORAGE_KEY, String(enabled));
+}
+
 /**
  * Porta já autorizada anteriormente, recuperada em silêncio (sem diálogo).
  * Como a loja tem uma única impressora, usamos a única porta concedida.
@@ -86,14 +113,14 @@ let queue: Promise<unknown> = Promise.resolve();
  * Medido em cupom real: os primeiros 42–90 bytes se perdiam, o equivalente a
  * 44–94 ms a 9600 baud — junto levavam o `ESC @`, a codepage e o cabeçalho.
  */
-const PORT_SETTLE_MS = 1500;
+const PORT_SETTLE_MS = 400;
 
 /**
  * O `ESC @` reinicia a impressora, e durante o reset ela descarta o que chega.
  * Enviado como bloco próprio, com folga depois, para o cabeçalho não cair nessa
  * janela.
  */
-const RESET_SETTLE_MS = 1000;
+const RESET_SETTLE_MS = 300;
 
 /**
  * Latência de teardown entre o último byte sair daqui e chegar na impressora.
@@ -101,7 +128,10 @@ const RESET_SETTLE_MS = 1000;
  * o `feed(3)` e o `GS V` do corte, daí o cupom ficar preso sob a lâmina.
  * É latência fixa, não proporcional ao tamanho: margem constante é o modelo certo.
  */
-const DRAIN_MARGIN_MS = 4000;
+const DRAIN_MARGIN_MS = 600;
+
+// NUL é ignorado em ESC/POS: se a impressora descarta um número fixo de bytes nas pontas, perde o enchimento.
+const PADDING = new Uint8Array(128);
 
 const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -126,23 +156,36 @@ async function writeToPort(
     bytes: Uint8Array,
     { baudRate = getBaudRate() }: { baudRate?: number }
 ): Promise<void> {
-    await port.open({ baudRate });
+    const signalMode = getSignalMode();
+    const padding = getPaddingEnabled();
+
+    await port.open({ baudRate, flowControl: signalMode === "hardware" ? "hardware" : "none" });
 
     try {
         if (!port.writable) {
             throw new Error("Porta serial aberta mas sem canal de escrita");
         }
 
+        if (signalMode !== "none") {
+            await port.setSignals({ dataTerminalReady: true, requestToSend: true });
+        }
+
         await delay(PORT_SETTLE_MS);
 
         const writer = port.writable.getWriter();
         try {
+            if (padding) {
+                await writer.write(PADDING);
+            }
             const chunks = splitAfterInitialize(bytes);
             for (const [index, chunk] of chunks.entries()) {
                 await writer.write(chunk);
                 if (index === 0 && chunks.length > 1) {
                     await delay(RESET_SETTLE_MS);
                 }
+            }
+            if (padding) {
+                await writer.write(PADDING);
             }
             await writer.close();
             await delay(DRAIN_MARGIN_MS);

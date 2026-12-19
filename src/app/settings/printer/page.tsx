@@ -10,9 +10,15 @@ import {
     describePort,
     ensurePrinterPort,
     getBaudRate,
+    getPaddingEnabled,
+    getSignalMode,
     isWebSerialSupported,
     printToPort,
     setBaudRate,
+    setPaddingEnabled,
+    setSignalMode,
+    SIGNAL_MODE_OPTIONS,
+    type SignalMode,
 } from "@/lib/web-serial";
 import { PrinterConnector } from "@/components/printer/printer-connector";
 import { OrderTicketPreview } from "@/components/printer/order-ticket-preview";
@@ -25,6 +31,12 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Printer, FileText, Settings2, Usb } from "lucide-react";
 import { useHeaderStore } from "@/stores/header-store";
 
+const SIGNAL_MODE_LABELS: Record<SignalMode, string> = {
+    none: "Nenhum",
+    "dtr-rts": "DTR/RTS ligados",
+    hardware: "Hardware (RTS/CTS)",
+};
+
 const TEST_COMMANDS =
     "\x1B@\x1B\x61\x01" + "=== TESTE DE IMPRESSAO ===" + "\x0A\x0A" + "LaBuonapasta" + "\x0A\x0A\x0A\x1D\x56\x01";
 
@@ -36,6 +48,8 @@ export default function PrinterSettingsPage() {
 
     const [serialSupported, setSerialSupported] = useState(true);
     const [baudRate, setBaudRateState] = useState<number>(9600);
+    const [signalMode, setSignalModeState] = useState<SignalMode>("none");
+    const [padding, setPaddingState] = useState(false);
     const [portLabel, setPortLabel] = useState<string | null>(null);
     const [isSerialPrinting, setIsSerialPrinting] = useState(false);
 
@@ -47,6 +61,8 @@ export default function PrinterSettingsPage() {
         // `navigator` e `localStorage` só existem no cliente.
         setSerialSupported(isWebSerialSupported());
         setBaudRateState(getBaudRate());
+        setSignalModeState(getSignalMode());
+        setPaddingState(getPaddingEnabled());
     }, []);
 
     const handleTestPrint = async () => {
@@ -76,6 +92,17 @@ export default function PrinterSettingsPage() {
         const parsed = parseInt(value);
         setBaudRateState(parsed);
         setBaudRate(parsed);
+    };
+
+    const handleSignalModeChange = (value: string) => {
+        const mode = value as SignalMode;
+        setSignalModeState(mode);
+        setSignalMode(mode);
+    };
+
+    const handlePaddingChange = (checked: boolean) => {
+        setPaddingState(checked);
+        setPaddingEnabled(checked);
     };
 
     return (
@@ -231,6 +258,38 @@ export default function PrinterSettingsPage() {
                                     ))}
                                 </SelectContent>
                             </Select>
+                        </div>
+
+                        <div className="space-y-2">
+                            <Label htmlFor="signal-mode">Controle de fluxo</Label>
+                            <Select
+                                value={signalMode}
+                                onValueChange={handleSignalModeChange}
+                                disabled={!serialSupported}
+                            >
+                                <SelectTrigger id="signal-mode">
+                                    <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {SIGNAL_MODE_OPTIONS.map((mode) => (
+                                        <SelectItem key={mode} value={mode}>
+                                            {SIGNAL_MODE_LABELS[mode]}
+                                        </SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                        </div>
+
+                        <div className="flex items-center space-x-2">
+                            <Checkbox
+                                id="serial-padding"
+                                checked={padding}
+                                onCheckedChange={(checked) => handlePaddingChange(checked === true)}
+                                disabled={!serialSupported}
+                            />
+                            <Label htmlFor="serial-padding" className="font-normal">
+                                Enchimento no início e no fim do cupom
+                            </Label>
                         </div>
 
                         <Button
