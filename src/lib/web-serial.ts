@@ -1,9 +1,6 @@
 /**
  * Web Serial API — conversa direta do navegador com a impressora térmica pela
- * porta COM virtual (USB), sem QZ Tray, sem bridge Java e sem servidor no
- * caminho da impressão.
- *
- * Prova de conceito: convive com o QZ Tray, que segue sendo o caminho padrão.
+ * porta COM, sem programa intermediário nem servidor no caminho da impressão.
  *
  * Modelo open-per-print — abrir a porta, escrever, fechar, a cada impressão.
  * Mais robusto que manter um handle aberto: evita porta travada depois que o
@@ -24,10 +21,6 @@ export function isWebSerialSupported(): boolean {
     return "serial" in navigator && window.isSecureContext;
 }
 
-/**
- * Baud rate da PoC, em localStorage próprio para não mexer no `printer-store`
- * (que ainda é do QZ). Na Fase 2 isso migra para o `PrinterConfig`.
- */
 export function getBaudRate(): number {
     if (typeof window === "undefined") return DEFAULT_BAUD_RATE;
     const stored = Number(window.localStorage.getItem(BAUD_RATE_STORAGE_KEY));
@@ -59,6 +52,14 @@ export async function requestPrinterPort(): Promise<SerialPort> {
         throw new Error("Web Serial indisponível. Use Chrome ou Edge, em HTTPS.");
     }
     return navigator.serial.requestPort();
+}
+
+/** Troca a impressora autorizada, revogando as demais: `getGrantedPort` só reconhece uma porta concedida. */
+export async function authorizePrinter(): Promise<SerialPort> {
+    const port = await requestPrinterPort();
+    const others = (await navigator.serial.getPorts()).filter((granted) => granted !== port);
+    await Promise.all(others.map((granted) => granted.forget()));
+    return port;
 }
 
 /**

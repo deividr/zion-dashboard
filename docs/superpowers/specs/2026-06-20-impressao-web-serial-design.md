@@ -1,7 +1,7 @@
 # Design: Migração da impressão de pedidos para Web Serial API
 
 - **Data:** 2026-06-20
-- **Status:** Fase 1 implementada e em produção (`1e211af`). Fase 2 aguarda validação na Daruma real.
+- **Status:** Fases 1 e 2 concluídas. QZ Tray removido; a Daruma DR800 imprime em modo Daruma (`ba654bb`).
 - **Autor:** Deivid Rodrigues (+ Claude)
 - **Escopo:** Substituir o QZ Tray pela Web Serial API na impressão de cupons/tickets na Daruma.
 

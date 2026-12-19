@@ -1,76 +1,72 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { usePrinterStore } from "@/stores/printer-store";
-import { usePrintTicket } from "@/hooks/usePrintTicket";
-import { useToast } from "@/hooks/use-toast";
-import { toBytesLatin1, type CommandSet } from "@/lib/esc-pos";
+import { Printer, Settings2, Usb } from "lucide-react";
+import { OrderTicketPreview } from "@/components/printer/order-ticket-preview";
 import {
+    Button,
+    Card,
+    CardContent,
+    CardDescription,
+    CardHeader,
+    CardTitle,
+    Input,
+    Label,
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from "@/components/ui";
+import { Checkbox } from "@/components/ui/checkbox";
+import { useToast } from "@/hooks/use-toast";
+import type { CommandSet } from "@/lib/esc-pos";
+import {
+    authorizePrinter,
     BAUD_RATE_OPTIONS,
     describePort,
-    ensurePrinterPort,
     getBaudRate,
+    getGrantedPort,
     isWebSerialSupported,
-    printToPort,
     setBaudRate,
 } from "@/lib/web-serial";
-import { PrinterConnector } from "@/components/printer/printer-connector";
-import { OrderTicketPreview } from "@/components/printer/order-ticket-preview";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Printer, FileText, Settings2, Usb } from "lucide-react";
 import { useHeaderStore } from "@/stores/header-store";
+import { usePrinterStore } from "@/stores/printer-store";
 
 const LEFT_MARGIN_OPTIONS = [0, 1, 2, 3, 4];
 
-const TEST_COMMANDS =
-    "\x1B@\x1B\x61\x01" + "=== TESTE DE IMPRESSAO ===" + "\x0A\x0A" + "LaBuonapasta" + "\x0A\x0A\x0A\x1D\x56\x01";
-
 export default function PrinterSettingsPage() {
-    const { config, setConfig, printers, isConnected } = usePrinterStore();
-    const { connect, refreshPrinters, printRaw, isPrinting } = usePrintTicket();
+    const { config, setConfig } = usePrinterStore();
     const setTitle = useHeaderStore((state) => state.setTitle);
     const { toast } = useToast();
 
     const [serialSupported, setSerialSupported] = useState(true);
     const [baudRate, setBaudRateState] = useState<number>(9600);
     const [portLabel, setPortLabel] = useState<string | null>(null);
-    const [isSerialPrinting, setIsSerialPrinting] = useState(false);
 
     useEffect(() => {
         setTitle(["Configurações", "Impressora"]);
     }, [setTitle]);
 
     useEffect(() => {
+        usePrinterStore.persist.rehydrate();
         // `navigator` e `localStorage` só existem no cliente.
         setSerialSupported(isWebSerialSupported());
         setBaudRateState(getBaudRate());
+        getGrantedPort().then((port) => setPortLabel(port ? describePort(port) : null));
     }, []);
 
-    const handleTestPrint = async () => {
-        await printRaw(TEST_COMMANDS);
-    };
-
-    const handleSerialTestPrint = async () => {
-        setIsSerialPrinting(true);
-
+    const handleAuthorize = async () => {
         try {
-            const port = await ensurePrinterPort();
+            const port = await authorizePrinter();
             setPortLabel(describePort(port));
-            await printToPort(port, toBytesLatin1(TEST_COMMANDS), { baudRate });
-            toast({ description: "Teste impresso via Web Serial!" });
+            toast({ description: "Impressora autorizada!" });
         } catch (err) {
-            console.error("Web Serial test print error:", err);
+            if (err instanceof DOMException && err.name === "NotFoundError") return;
             toast({
                 variant: "destructive",
-                description: err instanceof Error ? err.message : "Erro ao imprimir via Web Serial",
+                description: err instanceof Error ? err.message : "Erro ao autorizar impressora",
             });
-        } finally {
-            setIsSerialPrinting(false);
         }
     };
 
@@ -88,38 +84,29 @@ export default function PrinterSettingsPage() {
                         <Printer className="h-5 w-5" />
                         Configurações da Impressora
                     </CardTitle>
-                    <CardDescription>Configure a impressora para imprimir cupons não fiscais</CardDescription>
+                    <CardDescription>
+                        Imprime direto na porta COM da impressora. Use Chrome ou Edge; não precisa instalar nada.
+                    </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-6">
-                    <div className="flex items-center justify-between rounded-lg border p-4">
+                    <div className="flex items-center justify-between gap-4 rounded-lg border p-4">
                         <div>
-                            <p className="font-medium">Status da Conexão</p>
-                            <p className="text-sm text-muted-foreground">QZ Tray deve estar instalado no computador</p>
+                            <p className="font-medium">Impressora</p>
+                            <p className="text-sm text-muted-foreground">
+                                {!serialSupported
+                                    ? "Web Serial indisponível neste navegador. Use Chrome ou Edge, em HTTPS."
+                                    : portLabel
+                                      ? `Autorizada: ${portLabel}`
+                                      : "Nenhuma impressora autorizada"}
+                            </p>
                         </div>
-                        <PrinterConnector onConnect={connect} onRefresh={refreshPrinters} />
+                        <Button variant="outline" onClick={handleAuthorize} disabled={!serialSupported}>
+                            <Usb className="h-4 w-4" />
+                            {portLabel ? "Trocar impressora" : "Autorizar impressora"}
+                        </Button>
                     </div>
 
                     <div className="grid gap-4 md:grid-cols-2">
-                        <div className="space-y-2">
-                            <Label htmlFor="printer-name">Impressora</Label>
-                            <Select
-                                value={config.name}
-                                onValueChange={(value) => setConfig({ name: value })}
-                                disabled={!isConnected}
-                            >
-                                <SelectTrigger id="printer-name">
-                                    <SelectValue placeholder="Selecione uma impressora" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    {printers.map((printer) => (
-                                        <SelectItem key={printer} value={printer}>
-                                            {printer}
-                                        </SelectItem>
-                                    ))}
-                                </SelectContent>
-                            </Select>
-                        </div>
-
                         <div className="space-y-2">
                             <Label htmlFor="paper-width">Largura do Papel</Label>
                             <Select
@@ -199,6 +186,26 @@ export default function PrinterSettingsPage() {
                                 </SelectContent>
                             </Select>
                         </div>
+
+                        <div className="space-y-2">
+                            <Label htmlFor="baud-rate">Baud rate</Label>
+                            <Select
+                                value={baudRate.toString()}
+                                onValueChange={handleBaudRateChange}
+                                disabled={!serialSupported}
+                            >
+                                <SelectTrigger id="baud-rate">
+                                    <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {BAUD_RATE_OPTIONS.map((rate) => (
+                                        <SelectItem key={rate} value={rate.toString()}>
+                                            {rate}
+                                        </SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                        </div>
                     </div>
 
                     <div className="space-y-4">
@@ -232,113 +239,29 @@ export default function PrinterSettingsPage() {
             <Card>
                 <CardHeader>
                     <CardTitle className="flex items-center gap-2">
-                        <FileText className="h-5 w-5" />
-                        Teste de Impressão
+                        <Settings2 className="h-5 w-5" />
+                        Preview do Cupom
                     </CardTitle>
-                    <CardDescription>Imprima um ticket de teste para verificar as configurações</CardDescription>
                 </CardHeader>
-                <CardContent className="space-y-6">
-                    <Button onClick={handleTestPrint} disabled={!config.name || isPrinting} className="w-full">
-                        {isPrinting ? "Imprimindo..." : "Imprimir Ticket de Teste"}
-                    </Button>
-
-                    <div className="space-y-4 rounded-lg border border-dashed p-4">
-                        <div className="flex items-center gap-2">
-                            <Usb className="h-4 w-4" />
-                            <p className="font-medium">Web Serial (beta)</p>
-                        </div>
-                        <p className="text-sm text-muted-foreground">
-                            Imprime direto na porta COM da impressora, sem QZ Tray. Requer Chrome ou Edge. O navegador
-                            pede autorização só na primeira vez.
-                        </p>
-
-                        <div className="space-y-2">
-                            <Label htmlFor="baud-rate">Baud rate</Label>
-                            <Select
-                                value={baudRate.toString()}
-                                onValueChange={handleBaudRateChange}
-                                disabled={!serialSupported}
-                            >
-                                <SelectTrigger id="baud-rate">
-                                    <SelectValue />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    {BAUD_RATE_OPTIONS.map((rate) => (
-                                        <SelectItem key={rate} value={rate.toString()}>
-                                            {rate}
-                                        </SelectItem>
-                                    ))}
-                                </SelectContent>
-                            </Select>
-                        </div>
-
-                        <Button
-                            variant="outline"
-                            onClick={handleSerialTestPrint}
-                            disabled={!serialSupported || isSerialPrinting}
-                            className="w-full"
-                        >
-                            {isSerialPrinting ? "Imprimindo..." : "Imprimir teste via Web Serial (beta)"}
-                        </Button>
-
-                        {!serialSupported && (
-                            <p className="text-sm text-destructive">
-                                Web Serial indisponível neste navegador. Use Chrome ou Edge, em HTTPS.
-                            </p>
-                        )}
-                        {portLabel && <p className="text-sm text-muted-foreground">Porta autorizada: {portLabel}</p>}
-                    </div>
-
-                    <div className="border-t pt-6">
-                        <h3 className="mb-4 flex items-center gap-2 font-medium">
-                            <Settings2 className="h-4 w-4" />
-                            Preview do Cupom
-                        </h3>
-                        <OrderTicketPreview
-                            data={{
-                                orderNumber: "001",
-                                date: new Date().toLocaleString("pt-BR"),
-                                pickupDate: "23/12/2026 (QUA)",
-                                customerName: "João Silva",
-                                customerPhone: "(11) 99999-9999",
-                                items: [
-                                    { name: "Pasta ao Pesto", quantity: 1, unit: "un", price: 3500 },
-                                    { name: "Nhoque", quantity: 500, unit: "g", price: 2500 },
-                                ],
-                                subtotal: 6000,
-                                deliveryFee: 500,
-                                total: 6500,
-                                observations: "Sem cebola",
-                                paymentMethod: "PIX",
-                            }}
-                        />
-                    </div>
-                </CardContent>
-            </Card>
-
-            <Card>
-                <CardHeader>
-                    <CardTitle>Instalação do QZ Tray</CardTitle>
-                    <CardDescription>Como configurar o QZ Tray no seu computador</CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-4 text-sm text-muted-foreground">
-                    <ol className="list-inside list-decimal space-y-2">
-                        <li>
-                            Baixe o QZ Tray em{" "}
-                            <a
-                                href="https://qz.io"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="text-primary hover:underline"
-                            >
-                                qz.io
-                            </a>
-                        </li>
-                        <li>Instale o aplicativo no seu computador</li>
-                        <li>Execute o QZ Tray (ícone na bandeja do sistema)</li>
-                        <li>Na primeira impressão, permita o acesso quando solicitado</li>
-                        <li>Marque &quot;Remember&quot; para não pedir permissão novamente</li>
-                    </ol>
+                <CardContent>
+                    <OrderTicketPreview
+                        data={{
+                            orderNumber: "001",
+                            date: new Date().toLocaleString("pt-BR"),
+                            pickupDate: "23/12/2026 (QUA)",
+                            customerName: "João Silva",
+                            customerPhone: "(11) 99999-9999",
+                            items: [
+                                { name: "Pasta ao Pesto", quantity: 1, unit: "un", price: 3500 },
+                                { name: "Nhoque", quantity: 500, unit: "g", price: 2500 },
+                            ],
+                            subtotal: 6000,
+                            deliveryFee: 500,
+                            total: 6500,
+                            observations: "Sem cebola",
+                            paymentMethod: "PIX",
+                        }}
+                    />
                 </CardContent>
             </Card>
         </div>
