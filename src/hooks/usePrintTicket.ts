@@ -1,7 +1,7 @@
 "use client";
 
 import { useToast } from "@/hooks/use-toast";
-import { createReceipt } from "@/lib/esc-pos";
+import { columnsForPaperWidth, createReceipt } from "@/lib/esc-pos";
 import { usePrinterStore } from "@/stores/printer-store";
 import { useCallback, useEffect, useState } from "react";
 // @ts-expect-error qz-tray não possui tipos TypeScript
@@ -176,7 +176,7 @@ export function usePrintTicket() {
                     paymentMethod: data.paymentMethod,
                     cutPaper: config.cutPaper,
                     openDrawer: config.openDrawer,
-                    width: config.paperWidth === 58 ? 32 : 48,
+                    width: columnsForPaperWidth(config.paperWidth),
                     codepage: config.codepage,
                 });
 

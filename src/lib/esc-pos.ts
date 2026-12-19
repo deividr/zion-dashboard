@@ -17,13 +17,23 @@ const CODEPAGE_COMMAND: Record<Codepage, number> = {
     cp1252: 0x10,
 };
 
+// Na Daruma em 80mm a 48ª coluna sai fora do papel; 46 deixa folga de uma coluna.
+const COLUMNS_BY_PAPER_WIDTH: Record<58 | 80, number> = {
+    58: 32,
+    80: 46,
+};
+
+export function columnsForPaperWidth(paperWidth: 58 | 80): number {
+    return COLUMNS_BY_PAPER_WIDTH[paperWidth];
+}
+
 export class EscPosEncoder {
     private bytes: number[] = [];
     private width: number;
     private currentCodepage: Codepage;
 
     constructor(options: EscPosOptions = {}) {
-        this.width = options.width || 48;
+        this.width = options.width || COLUMNS_BY_PAPER_WIDTH[80];
         this.currentCodepage = toCodepage(options.codepage || "cp850");
     }
 
@@ -161,12 +171,12 @@ export function createReceipt(data: {
     width?: number;
     codepage?: string;
 }): string {
-    const width = data.width ?? 48;
+    const width = data.width ?? COLUMNS_BY_PAPER_WIDTH[80];
     const codepage = toCodepage(data.codepage || "cp850");
 
     // Colunas da tabela de itens dimensionadas pela largura do papel.
-    const valueCol = width >= 48 ? 12 : 8;
-    const qtyCol = width >= 48 ? 8 : 6;
+    const valueCol = width >= 42 ? 11 : 8;
+    const qtyCol = width >= 42 ? 7 : 6;
     const nameCol = width - valueCol - qtyCol;
     // Largura da coluna esquerda dos totais (label) = tudo menos o valor.
     const labelCol = width - valueCol;

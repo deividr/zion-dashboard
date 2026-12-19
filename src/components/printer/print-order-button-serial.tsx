@@ -5,7 +5,7 @@ import { FileText, Usb } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Order } from "@/domains";
 import { useToast } from "@/hooks/use-toast";
-import { createReceipt, hexToBytes } from "@/lib/esc-pos";
+import { columnsForPaperWidth, createReceipt, hexToBytes } from "@/lib/esc-pos";
 import { orderToTicketData } from "@/lib/order-ticket";
 import { ensurePrinterPort, isWebSerialSupported, printToPort } from "@/lib/web-serial";
 import { usePrinterStore } from "@/stores/printer-store";
@@ -43,7 +43,7 @@ export function PrintOrderButtonSerial({ order }: PrintOrderButtonSerialProps) {
                 ...orderToTicketData(order),
                 cutPaper: config.cutPaper,
                 openDrawer: config.openDrawer,
-                width: config.paperWidth === 58 ? 32 : 48,
+                width: columnsForPaperWidth(config.paperWidth),
                 codepage: config.codepage,
             });
             const bytes = hexToBytes(receipt);
