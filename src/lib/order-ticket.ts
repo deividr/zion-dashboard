@@ -1,7 +1,25 @@
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import type { Order } from "@/domains";
-import type { OrderTicketData } from "@/hooks/usePrintTicket";
+
+export interface OrderTicketData {
+    orderNumber: string;
+    date: string;
+    pickupDate?: string;
+    customerName?: string;
+    customerPhone?: string;
+    items: Array<{
+        name: string;
+        quantity: number;
+        unit: string;
+        price: number;
+    }>;
+    subtotal: number;
+    deliveryFee?: number;
+    total: number;
+    observations?: string;
+    paymentMethod?: string;
+}
 
 // Taxa de entrega: R$ 5,00 por km percorrido (valores em centavos).
 const DELIVERY_FEE_PER_KM = 500;

@@ -1,5 +1,5 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { OrderTicketData } from "@/hooks/usePrintTicket";
+import type { OrderTicketData } from "@/lib/order-ticket";
 import { formatQuantity } from "@/lib/esc-pos";
 
 interface OrderTicketPreviewProps {

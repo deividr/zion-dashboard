@@ -2,7 +2,6 @@
 
 import { Address, Category, Customer, Order, Product } from "@/domains";
 import { useToast } from "@/hooks/use-toast";
-import { usePrintTicket } from "@/hooks/usePrintTicket";
 import { useFetchClient } from "@/lib/fetch-client";
 import { orderEndpoints } from "@/repository/orderRepository";
 import { productEndpoints } from "@/repository/productRepository";
@@ -50,7 +49,6 @@ interface OrderFormProps {
 export function OrderForm({ initialData }: OrderFormProps) {
     const { fetch } = useFetchClient();
     const { toast } = useToast();
-    const { printOrder } = usePrintTicket();
     const router = useRouter();
     const [isLoading, setIsLoading] = useState(false);
     const [products, setProducts] = useState<Product[]>([]);
@@ -171,11 +169,6 @@ export function OrderForm({ initialData }: OrderFormProps) {
                 variant: "success",
                 description: `Pedido ${initialData?.id ? "atualizado" : "criado"} com sucesso!`,
             });
-
-            const savedId = initialData?.id ?? result?.id;
-            if (savedId) {
-                fetch<Order>(orderEndpoints.get(savedId)).then((saved) => saved && printOrder(saved));
-            }
 
             if (initialData?.id) {
                 form.reset(data);

@@ -7,4 +7,7 @@ export const orderEndpoints = {
     update: (id: string) => `${API_URL}/orders/${id}`,
     delete: (id: string) => `${API_URL}/orders/${id}`,
     pickup: (id: string) => `${API_URL}/orders/${id}/pickup`,
+    reprint: (id: string) => `${API_URL}/orders/${id}/reprint`,
+    printResult: (id: string) => `${API_URL}/orders/${id}/print-result`,
+    claimPrint: () => `${API_URL}/print-queue/claim`,
 };

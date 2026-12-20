@@ -46,6 +46,7 @@ export const orderSchema = z.object({
         .transform((val) => {
             return typeof val === "string" ? new Date(val) : val;
         }),
+    printStatus: z.enum(["pending", "printing", "printed", "failed"]).optional(),
     address: addressSchema.optional(),
     customer: customerSchema.optional(),
     employeeId: z.string().uuid(),

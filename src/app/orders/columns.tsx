@@ -1,6 +1,7 @@
 "use client";
 
 import { Order } from "@/domains";
+import { PrintStatusBadge } from "@/components/printer/print-status-badge";
 import { formatPhone } from "@/lib/utils";
 import { ColumnDef } from "@tanstack/react-table";
 
@@ -28,5 +29,10 @@ export const columns: ColumnDef<Order>[] = [
     {
         accessorKey: "orderLocal",
         header: "Geladeira",
+    },
+    {
+        accessorKey: "printStatus",
+        header: "Impressão",
+        cell: ({ row }) => <PrintStatusBadge status={row.original.printStatus} />,
     },
 ];
