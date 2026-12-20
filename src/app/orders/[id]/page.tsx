@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { useHeaderStore } from "@/stores/header-store";
 import { useFetchClient } from "@/lib/fetch-client";
@@ -10,6 +10,8 @@ import { OrderForm } from "../order-form";
 import { PrintStatusBadge } from "@/components/printer/print-status-badge";
 import { ReprintOrderButton } from "@/components/printer/reprint-order-button";
 import { Loader2 } from "lucide-react";
+
+const PRINT_STATUS_POLL_MS = 4000;
 
 export default function EditOrder() {
     const { id } = useParams();
@@ -39,6 +41,20 @@ export default function EditOrder() {
         }
     }, [id, fetch, setTitle]);
 
+    const refreshPrintStatus = useCallback(async () => {
+        const result = await fetch<Order>(orderEndpoints.get(id as string)).catch(() => null);
+        if (result) {
+            setOrder((current) => (current ? { ...current, printStatus: result.printStatus } : result));
+        }
+    }, [id, fetch]);
+
+    const isQueued = order?.printStatus === "pending" || order?.printStatus === "printing";
+    useEffect(() => {
+        if (!isQueued) return;
+        const timer = setInterval(refreshPrintStatus, PRINT_STATUS_POLL_MS);
+        return () => clearInterval(timer);
+    }, [isQueued, refreshPrintStatus]);
+
     if (isLoading) {
         return (
             <div className="flex h-64 items-center justify-center">
@@ -64,7 +80,7 @@ export default function EditOrder() {
                 <PrintStatusBadge status={order.printStatus} />
                 <ReprintOrderButton order={order} onRequested={() => setOrder({ ...order, printStatus: "pending" })} />
             </div>
-            <OrderForm initialData={order} />
+            <OrderForm initialData={order} onSaved={refreshPrintStatus} />
         </div>
     );
 }

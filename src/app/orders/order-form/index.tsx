@@ -44,9 +44,10 @@ export type OrderFormData = z.infer<typeof orderFormSchema>;
 
 interface OrderFormProps {
     initialData?: Order;
+    onSaved?: () => void;
 }
 
-export function OrderForm({ initialData }: OrderFormProps) {
+export function OrderForm({ initialData, onSaved }: OrderFormProps) {
     const { fetch } = useFetchClient();
     const { toast } = useToast();
     const router = useRouter();
@@ -172,6 +173,7 @@ export function OrderForm({ initialData }: OrderFormProps) {
 
             if (initialData?.id) {
                 form.reset(data);
+                onSaved?.();
             } else if (result?.id) {
                 router.push(`/orders/${result.id}`);
             }

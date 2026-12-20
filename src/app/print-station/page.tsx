@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { useAuth } from "@clerk/nextjs";
 import { CircleAlert, CircleCheck, Loader2, MonitorDot } from "lucide-react";
 import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui";
 import type { Order } from "@/domains";
@@ -15,7 +16,7 @@ import { usePrinterStore } from "@/stores/printer-store";
 const POLL_INTERVAL_MS = 4000;
 const HISTORY_SIZE = 10;
 
-type StationState = "starting" | "unsupported" | "no-printer" | "other-tab" | "active" | "offline";
+type StationState = "starting" | "unsupported" | "no-printer" | "signed-out" | "other-tab" | "active" | "offline";
 
 interface PrintLogEntry {
     orderNumber: string;
@@ -31,8 +32,11 @@ export default function PrintStationPage() {
     const { fetch } = useFetchClient();
     const [state, setState] = useState<StationState>("starting");
     const [log, setLog] = useState<PrintLogEntry[]>([]);
+    const { isSignedIn } = useAuth();
     const fetchRef = useRef(fetch);
     fetchRef.current = fetch;
+    const isSignedInRef = useRef(isSignedIn);
+    isSignedInRef.current = isSignedIn;
 
     useEffect(() => {
         setTitle(["Estação de impressão"]);
@@ -49,42 +53,52 @@ export default function PrintStationPage() {
 
         const addToLog = (entry: PrintLogEntry) => setLog((current) => [entry, ...current].slice(0, HISTORY_SIZE));
 
-        const printNext = async (): Promise<boolean> => {
+        const reportResult = (id: string, success: boolean) =>
+            fetchRef.current(orderEndpoints.printResult(id), {
+                method: "POST",
+                body: JSON.stringify({ success }),
+            });
+
+        // "idle" waits the poll interval; "printed" claims the next order at once to drain a backlog.
+        const printNext = async (): Promise<"idle" | "printed"> => {
+            if (!isSignedInRef.current) {
+                setState("signed-out");
+                return "idle";
+            }
+            if (!(await getGrantedPort())) {
+                setState("no-printer");
+                return "idle";
+            }
+
             const order = await fetchRef.current<Order>(orderEndpoints.claimPrint(), { method: "POST" });
-            if (!order?.id) return false;
+            setState("active");
+            if (!order?.id) return "idle";
 
             const orderNumber = order.number.toString().padStart(4, "0");
             try {
                 await printOrderReceipt(order);
-                await fetchRef.current(orderEndpoints.printResult(order.id), {
-                    method: "POST",
-                    body: JSON.stringify({ success: true }),
-                });
-                addToLog({ orderNumber, at: new Date(), success: true });
             } catch (err) {
                 console.error("Erro ao imprimir pedido da fila:", err);
-                await fetchRef
-                    .current(orderEndpoints.printResult(order.id), {
-                        method: "POST",
-                        body: JSON.stringify({ success: false }),
-                    })
-                    .catch(() => undefined);
                 addToLog({
                     orderNumber,
                     at: new Date(),
                     success: false,
                     error: err instanceof Error ? err.message : undefined,
                 });
+                await reportResult(order.id, false).catch(() => undefined);
+                return "idle";
             }
-            return true;
+
+            addToLog({ orderNumber, at: new Date(), success: true });
+            // If this report is lost the order stays claimed and is handed out again after the claim timeout.
+            await reportResult(order.id, true).catch((err) => console.error("Erro ao registrar impressão:", err));
+            return "printed";
         };
 
         const run = async () => {
             while (!stopped) {
                 try {
-                    const printed = await printNext();
-                    setState("active");
-                    if (printed) continue;
+                    if ((await printNext()) === "printed") continue;
                 } catch {
                     setState("offline");
                 }
@@ -94,18 +108,22 @@ export default function PrintStationPage() {
 
         const start = async () => {
             usePrinterStore.persist.rehydrate();
-
             if (!isWebSerialSupported()) return setState("unsupported");
-            if (!(await getGrantedPort())) return setState("no-printer");
-            if (stopped) return;
 
-            // One station per browser: two tabs would fight over the same serial port.
-            await navigator.locks.request("print-station", { ifAvailable: true }, async (lock) => {
-                if (!lock) return setState("other-tab");
-                await keepScreenOn();
-                document.addEventListener("visibilitychange", keepScreenOn);
-                await run();
-            });
+            // One station per browser: two tabs would fight over the same serial port. Retrying also
+            // covers a quick remount, while the previous loop is still releasing the lock.
+            while (!stopped) {
+                const acquired = await navigator.locks.request("print-station", { ifAvailable: true }, async (lock) => {
+                    if (!lock) return false;
+                    await keepScreenOn();
+                    document.addEventListener("visibilitychange", keepScreenOn);
+                    await run();
+                    return true;
+                });
+                if (acquired) return;
+                setState("other-tab");
+                await delay(POLL_INTERVAL_MS);
+            }
         };
 
         start();
@@ -189,6 +207,13 @@ function StationStatus({ state }: { state: StationState }) {
                 <p className="flex items-center gap-2 font-medium text-destructive">
                     <CircleAlert className="h-4 w-4" />
                     Sem conexão com o servidor. Tentando novamente...
+                </p>
+            );
+        case "signed-out":
+            return (
+                <p className="flex items-center gap-2 font-medium text-destructive">
+                    <CircleAlert className="h-4 w-4" />
+                    Sessão expirada. Entre novamente para a estação voltar a imprimir.
                 </p>
             );
         case "other-tab":
