@@ -2,7 +2,7 @@ import { Badge } from "@/components/ui";
 import type { Order } from "@/domains";
 import { cn } from "@/lib/utils";
 
-const LABELS: Record<NonNullable<Order["printStatus"]>, string> = {
+export const PRINT_STATUS_LABELS: Record<NonNullable<Order["printStatus"]>, string> = {
     pending: "Aguardando impressão",
     printing: "Imprimindo",
     printed: "Impresso",
@@ -17,7 +17,7 @@ export function PrintStatusBadge({ status }: { status: Order["printStatus"] }) {
             variant={status === "failed" ? "destructive" : status === "printed" ? "secondary" : "outline"}
             className={cn("whitespace-nowrap", (status === "pending" || status === "printing") && "animate-pulse")}
         >
-            {LABELS[status]}
+            {PRINT_STATUS_LABELS[status]}
         </Badge>
     );
 }
