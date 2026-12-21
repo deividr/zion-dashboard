@@ -1,6 +1,7 @@
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import type { Order } from "@/domains";
+import { calculateDeliveryFee } from "@/lib/delivery-fee";
 
 export interface OrderTicketData {
     orderNumber: string;
@@ -21,13 +22,10 @@ export interface OrderTicketData {
     paymentMethod?: string;
 }
 
-// Taxa de entrega: R$ 5,00 por km percorrido (valores em centavos).
-const DELIVERY_FEE_PER_KM = 500;
-
 /** Converte um pedido no formato que o cupom ESC/POS espera. */
 export function orderToTicketData(order: Order): OrderTicketData {
     const subtotal = order.products.reduce((acc, p) => acc + p.price, 0);
-    const deliveryFee = order.address?.distance ? Math.round(order.address.distance * DELIVERY_FEE_PER_KM) : undefined;
+    const deliveryFee = order.address ? calculateDeliveryFee(order.address.distance) : undefined;
 
     return {
         orderNumber: order.number.toString().padStart(4, "0"),

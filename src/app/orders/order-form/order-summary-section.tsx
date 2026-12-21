@@ -14,6 +14,7 @@ import {
     Textarea,
 } from "@/components/ui";
 import { Address, Product } from "@/domains";
+import { calculateDeliveryFee } from "@/lib/delivery-fee";
 import { cn, formatCurrency } from "@/lib/utils";
 import { Loader2, Minus, Plus, ShoppingCart, Trash2, Truck } from "lucide-react";
 import { UseFormReturn } from "react-hook-form";
@@ -42,9 +43,8 @@ export function OrderSummarySection({
     // Calcular subtotal
     const subtotal = cartItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
 
-    // Taxa de entrega baseada na distância (R$ 5,00 por KM)
     const selectedAddress = addresses.find((addr) => addr.id === selectedAddressId);
-    const deliveryFee = selectedAddress ? Math.round(selectedAddress.distance * 500) || 500 : 0;
+    const deliveryFee = selectedAddress ? calculateDeliveryFee(selectedAddress.distance) : 0;
 
     // Total
     const total = subtotal + deliveryFee;
