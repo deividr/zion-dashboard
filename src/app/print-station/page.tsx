@@ -1,139 +1,20 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect } from "react";
 import Link from "next/link";
-import { useAuth } from "@clerk/nextjs";
 import { CircleAlert, CircleCheck, Loader2, MonitorDot } from "lucide-react";
 import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui";
-import type { Order } from "@/domains";
-import { useFetchClient } from "@/lib/fetch-client";
-import { printOrderReceipt } from "@/lib/print-order";
-import { getGrantedPort, isWebSerialSupported } from "@/lib/web-serial";
-import { orderEndpoints } from "@/repository/orderRepository";
 import { useHeaderStore } from "@/stores/header-store";
-import { usePrinterStore } from "@/stores/printer-store";
+import { type PrintQueueState, usePrintQueueStore } from "@/stores/print-queue-store";
 
-const POLL_INTERVAL_MS = 4000;
-const HISTORY_SIZE = 10;
-
-type StationState = "starting" | "unsupported" | "no-printer" | "signed-out" | "other-tab" | "active" | "offline";
-
-interface PrintLogEntry {
-    orderNumber: string;
-    at: Date;
-    success: boolean;
-    error?: string;
-}
-
-const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-
-export default function PrintStationPage() {
+export default function PrintQueuePage() {
     const setTitle = useHeaderStore((state) => state.setTitle);
-    const { fetch } = useFetchClient();
-    const [state, setState] = useState<StationState>("starting");
-    const [log, setLog] = useState<PrintLogEntry[]>([]);
-    const { isSignedIn } = useAuth();
-    const fetchRef = useRef(fetch);
-    fetchRef.current = fetch;
-    const isSignedInRef = useRef(isSignedIn);
-    isSignedInRef.current = isSignedIn;
+    const state = usePrintQueueStore((store) => store.state);
+    const log = usePrintQueueStore((store) => store.log);
 
     useEffect(() => {
-        setTitle(["Estação de impressão"]);
+        setTitle(["Fila de impressão"]);
     }, [setTitle]);
-
-    useEffect(() => {
-        let stopped = false;
-        let wakeLock: WakeLockSentinel | null = null;
-
-        const keepScreenOn = async () => {
-            if (document.visibilityState !== "visible" || !("wakeLock" in navigator)) return;
-            wakeLock = await navigator.wakeLock.request("screen").catch(() => null);
-        };
-
-        const addToLog = (entry: PrintLogEntry) => setLog((current) => [entry, ...current].slice(0, HISTORY_SIZE));
-
-        const reportResult = (id: string, success: boolean) =>
-            fetchRef.current(orderEndpoints.printResult(id), {
-                method: "POST",
-                body: JSON.stringify({ success }),
-            });
-
-        // "idle" waits the poll interval; "printed" claims the next order at once to drain a backlog.
-        const printNext = async (): Promise<"idle" | "printed"> => {
-            if (!isSignedInRef.current) {
-                setState("signed-out");
-                return "idle";
-            }
-            if (!(await getGrantedPort())) {
-                setState("no-printer");
-                return "idle";
-            }
-
-            const order = await fetchRef.current<Order>(orderEndpoints.claimPrint(), { method: "POST" });
-            setState("active");
-            if (!order?.id) return "idle";
-
-            const orderNumber = order.number.toString().padStart(4, "0");
-            try {
-                await printOrderReceipt(order);
-            } catch (err) {
-                console.error("Erro ao imprimir pedido da fila:", err);
-                addToLog({
-                    orderNumber,
-                    at: new Date(),
-                    success: false,
-                    error: err instanceof Error ? err.message : undefined,
-                });
-                await reportResult(order.id, false).catch(() => undefined);
-                return "idle";
-            }
-
-            addToLog({ orderNumber, at: new Date(), success: true });
-            // If this report is lost the order stays claimed and is handed out again after the claim timeout.
-            await reportResult(order.id, true).catch((err) => console.error("Erro ao registrar impressão:", err));
-            return "printed";
-        };
-
-        const run = async () => {
-            while (!stopped) {
-                try {
-                    if ((await printNext()) === "printed") continue;
-                } catch {
-                    setState("offline");
-                }
-                await delay(POLL_INTERVAL_MS);
-            }
-        };
-
-        const start = async () => {
-            usePrinterStore.persist.rehydrate();
-            if (!isWebSerialSupported()) return setState("unsupported");
-
-            // One station per browser: two tabs would fight over the same serial port. Retrying also
-            // covers a quick remount, while the previous loop is still releasing the lock.
-            while (!stopped) {
-                const acquired = await navigator.locks.request("print-station", { ifAvailable: true }, async (lock) => {
-                    if (!lock) return false;
-                    await keepScreenOn();
-                    document.addEventListener("visibilitychange", keepScreenOn);
-                    await run();
-                    return true;
-                });
-                if (acquired) return;
-                setState("other-tab");
-                await delay(POLL_INTERVAL_MS);
-            }
-        };
-
-        start();
-
-        return () => {
-            stopped = true;
-            document.removeEventListener("visibilitychange", keepScreenOn);
-            wakeLock?.release().catch(() => undefined);
-        };
-    }, []);
 
     return (
         <div className="flex flex-col gap-6">
@@ -141,15 +22,15 @@ export default function PrintStationPage() {
                 <CardHeader>
                     <CardTitle className="flex items-center gap-2">
                         <MonitorDot className="h-5 w-5" />
-                        Estação de impressão
+                        Fila de impressão
                     </CardTitle>
                     <CardDescription>
-                        Deixe esta página aberta, em primeiro plano, no computador ligado à impressora. Ela imprime os
-                        pedidos salvos em qualquer aparelho.
+                        No computador ligado à impressora, os pedidos salvos em qualquer aparelho são impressos sozinhos
+                        enquanto alguma página do dashboard estiver aberta, mesmo em segundo plano.
                     </CardDescription>
                 </CardHeader>
                 <CardContent>
-                    <StationStatus state={state} />
+                    <QueueStatus state={state} />
                 </CardContent>
             </Card>
 
@@ -159,7 +40,9 @@ export default function PrintStationPage() {
                 </CardHeader>
                 <CardContent>
                     {log.length === 0 ? (
-                        <p className="text-sm text-muted-foreground">Nenhum cupom impresso desde que a página abriu.</p>
+                        <p className="text-sm text-muted-foreground">
+                            Nenhum cupom impresso desde que o dashboard abriu.
+                        </p>
                     ) : (
                         <ul className="space-y-2 text-sm">
                             {log.map((entry, index) => (
@@ -186,8 +69,17 @@ export default function PrintStationPage() {
     );
 }
 
-function StationStatus({ state }: { state: StationState }) {
+function QueueStatus({ state }: { state: PrintQueueState }) {
     switch (state) {
+        case "disabled":
+            return (
+                <div className="flex items-center justify-between gap-4">
+                    <p className="text-sm text-muted-foreground">Este computador não imprime a fila de pedidos.</p>
+                    <Button asChild variant="outline">
+                        <Link href="/settings/printer">Configurar</Link>
+                    </Button>
+                </div>
+            );
         case "starting":
             return (
                 <p className="flex items-center gap-2 text-sm text-muted-foreground">
@@ -199,7 +91,7 @@ function StationStatus({ state }: { state: StationState }) {
             return (
                 <p className="flex items-center gap-2 font-medium text-green-600">
                     <span className="h-3 w-3 animate-pulse rounded-full bg-green-600" />
-                    Estação ativa, aguardando pedidos
+                    Imprimindo a fila, aguardando pedidos
                 </p>
             );
         case "offline":
@@ -213,15 +105,11 @@ function StationStatus({ state }: { state: StationState }) {
             return (
                 <p className="flex items-center gap-2 font-medium text-destructive">
                     <CircleAlert className="h-4 w-4" />
-                    Sessão expirada. Entre novamente para a estação voltar a imprimir.
+                    Sessão expirada. Entre novamente para voltar a imprimir.
                 </p>
             );
         case "other-tab":
-            return (
-                <p className="text-sm text-muted-foreground">
-                    Outra aba deste navegador já está funcionando como estação de impressão.
-                </p>
-            );
+            return <p className="text-sm text-muted-foreground">Outra aba deste navegador está imprimindo a fila.</p>;
         case "unsupported":
             return (
                 <p className="text-sm text-destructive">

@@ -106,6 +106,23 @@ export default function PrinterSettingsPage() {
                         </Button>
                     </div>
 
+                    <div className="flex items-start space-x-3 rounded-lg border p-4">
+                        <Checkbox
+                            id="print-queue-enabled"
+                            className="mt-0.5"
+                            checked={config.printQueueEnabled}
+                            disabled={!serialSupported}
+                            onCheckedChange={(checked) => setConfig({ printQueueEnabled: checked as boolean })}
+                        />
+                        <div className="space-y-1">
+                            <Label htmlFor="print-queue-enabled">Imprimir a fila de pedidos neste computador</Label>
+                            <p className="text-sm text-muted-foreground">
+                                Ligue só no computador da impressora. Os pedidos salvos em qualquer aparelho saem aqui
+                                enquanto alguma página do dashboard estiver aberta.
+                            </p>
+                        </div>
+                    </div>
+
                     <div className="grid gap-4 md:grid-cols-2">
                         <div className="space-y-2">
                             <Label htmlFor="paper-width">Largura do Papel</Label>

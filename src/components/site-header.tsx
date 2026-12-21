@@ -3,6 +3,7 @@
 import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { useHeaderStore } from "@/stores/header-store";
+import { PrintQueueIndicator } from "./printer/print-queue-indicator";
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbSeparator } from "./ui/breadcrumb";
 
 export function SiteHeader() {
@@ -29,6 +30,7 @@ export function SiteHeader() {
                         ))}
                     </BreadcrumbList>
                 </Breadcrumb>
+                <PrintQueueIndicator />
             </div>
         </header>
     );

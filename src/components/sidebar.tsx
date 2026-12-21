@@ -39,7 +39,7 @@ const items = [
         icon: ChefHat,
     },
     {
-        title: "Estação de impressão",
+        title: "Fila de impressão",
         url: "/print-station",
         icon: MonitorDot,
     },

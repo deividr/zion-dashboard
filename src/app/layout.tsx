@@ -1,3 +1,4 @@
+import { PrintQueueRunner } from "@/components/printer/print-queue-runner";
 import { AppSidebar } from "@/components/sidebar";
 import { SiteHeader } from "@/components/site-header";
 import { SidebarProvider } from "@/components/ui/sidebar";
@@ -48,6 +49,7 @@ export default async function RootLayout({
                                 <SiteHeader />
                                 <div className="container p-10">{children}</div>
                                 <Toaster />
+                                <PrintQueueRunner />
                             </main>
                         </SidebarProvider>
                     ) : (
