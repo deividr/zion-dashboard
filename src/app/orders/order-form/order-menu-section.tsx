@@ -138,13 +138,13 @@ export function OrderMenuSection({
                         ))}
                     </TabsList>
 
-                    <TabsContent value={selectedCategory} className="-mr-2 mt-4 flex-1 overflow-y-auto pr-2">
-                        <div className="space-y-4 pr-2">
+                    <TabsContent value={selectedCategory} className="mt-4 min-h-0 flex-1 overflow-y-auto pr-3">
+                        <div className="space-y-4">
                             {selectedCategory === "all" ? (
                                 // Mostrar produtos agrupados por categoria
                                 productsByCategory.map(([categoryName, categoryProducts]) => (
                                     <div key={categoryName} className="space-y-3">
-                                        <h3 className="sticky top-0 z-10 bg-background py-2 text-lg font-semibold">
+                                        <h3 className="sticky top-0 z-10 rounded-md bg-background px-3 py-2 text-lg font-semibold">
                                             {categoryName}
                                         </h3>
                                         <div className="space-y-3">
