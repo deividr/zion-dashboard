@@ -22,7 +22,11 @@ export function OrderTicketPreview({ data }: OrderTicketPreviewProps) {
             <CardContent className="space-y-2">
                 <div className="border-b border-t border-dashed py-2">
                     <p className="text-center text-3xl font-bold">{data.orderNumber}</p>
-                    {data.pickupDate && <p className="text-base font-bold">RETIRA: {data.pickupDate}</p>}
+                    {data.pickupDate && (
+                        <p className="text-base font-bold">
+                            {data.pickupLabel ?? "RETIRA"}: {data.pickupDate}
+                        </p>
+                    )}
                 </div>
                 <p>Pedido em: {data.date}</p>
 

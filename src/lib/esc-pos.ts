@@ -180,6 +180,7 @@ export function createReceipt(data: {
     orderNumber: string;
     date: string;
     pickupDate?: string;
+    pickupLabel?: string;
     customerName?: string;
     customerPhone?: string;
     items: Array<{
@@ -240,7 +241,9 @@ export function createReceipt(data: {
         .line(centerText(data.orderNumber, Math.floor(width / 2)));
 
     if (data.pickupDate) {
-        encoder.printMode({ doubleHeight: true, emphasized: true }).line(`RETIRA: ${data.pickupDate}`);
+        encoder
+            .printMode({ doubleHeight: true, emphasized: true })
+            .line(`${data.pickupLabel ?? "RETIRA"}: ${data.pickupDate}`);
     }
 
     encoder.printMode().line("-".repeat(width));
@@ -298,6 +301,63 @@ export function createReceipt(data: {
 
     if (data.openDrawer) {
         encoder.openCashDrawer();
+    }
+
+    return encoder.toHex();
+}
+
+export function createMeatTicket(data: {
+    orderNumber: string;
+    customerName?: string;
+    fulfillment: string;
+    items: Array<{ name: string; quantity: number; unit: string }>;
+    cutPaper?: boolean;
+    width?: number;
+    codepage?: string;
+    commandSet?: CommandSet;
+    leftMargin?: number;
+}): string {
+    const leftMargin = data.leftMargin ?? 0;
+    const width = (data.width ?? COLUMNS_BY_PAPER_WIDTH[80]) - leftMargin;
+    const codepage = toCodepage(data.codepage || "cp850");
+    const qtyCol = width >= 42 ? 10 : 9;
+    const nameCol = width - qtyCol;
+
+    const commandSet = data.commandSet ?? "escpos";
+    const encoder = new EscPosEncoder({ width, codepage, commandSet, leftMargin });
+
+    encoder.initialize();
+    if (commandSet === "escpos") {
+        encoder.codepage(codepage);
+    }
+
+    encoder
+        .printMode({ doubleWidth: true, doubleHeight: true, emphasized: true })
+        .line(centerText(data.orderNumber, Math.floor(width / 2)));
+
+    if (data.customerName) {
+        encoder.printMode({ doubleHeight: true, emphasized: true }).line(data.customerName);
+    }
+
+    encoder
+        .printMode()
+        .line("=".repeat(width))
+        .printMode({ doubleWidth: true, doubleHeight: true, emphasized: true })
+        .line(centerText(`>> ${data.fulfillment} <<`, Math.floor(width / 2)))
+        .printMode()
+        .line("=".repeat(width));
+
+    encoder.line("CARNE".padEnd(nameCol) + "QTD".padStart(qtyCol));
+    encoder.line("-".repeat(width));
+
+    for (const item of data.items) {
+        const maxName = nameCol - 2;
+        const name = item.name.length > maxName ? item.name.substring(0, maxName) + ".." : item.name;
+        encoder.line(name.padEnd(nameCol) + formatQuantity(item.quantity, item.unit).padStart(qtyCol));
+    }
+
+    if (data.cutPaper !== false) {
+        encoder.cut();
     }
 
     return encoder.toHex();

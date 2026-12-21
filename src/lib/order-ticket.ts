@@ -7,6 +7,7 @@ export interface OrderTicketData {
     orderNumber: string;
     date: string;
     pickupDate?: string;
+    pickupLabel?: "ENTREGA" | "RETIRA";
     customerName?: string;
     customerPhone?: string;
     items: Array<{
@@ -22,6 +23,13 @@ export interface OrderTicketData {
     paymentMethod?: string;
 }
 
+export interface MeatTicketData {
+    orderNumber: string;
+    customerName?: string;
+    fulfillment: "ENTREGA" | "RETIRADA";
+    items: Array<{ name: string; quantity: number; unit: string }>;
+}
+
 /** Converte um pedido no formato que o cupom ESC/POS espera. */
 export function orderToTicketData(order: Order): OrderTicketData {
     const subtotal = order.products.reduce((acc, p) => acc + p.price, 0);
@@ -31,6 +39,7 @@ export function orderToTicketData(order: Order): OrderTicketData {
         orderNumber: order.number.toString().padStart(4, "0"),
         date: new Date(order.createdAt).toLocaleString("pt-BR"),
         pickupDate: formatPickupDate(new Date(order.pickupDate)),
+        pickupLabel: order.address ? "ENTREGA" : "RETIRA",
         customerName: order.customer?.name,
         customerPhone: order.customer?.phone,
         items: order.products.map((p) => ({
@@ -45,6 +54,18 @@ export function orderToTicketData(order: Order): OrderTicketData {
         // Fixo por ora: o pedido ainda não tem forma de pagamento no backend.
         // Serve de lembrete para o entregador cobrar na entrega.
         paymentMethod: "Pendente",
+    };
+}
+
+export function orderToMeatTicketData(order: Order, meatProductIds: Set<string>): MeatTicketData | null {
+    const meats = order.products.filter((p) => meatProductIds.has(p.productId));
+    if (meats.length === 0) return null;
+
+    return {
+        orderNumber: order.number.toString().padStart(4, "0"),
+        customerName: order.customer?.name,
+        fulfillment: order.address ? "ENTREGA" : "RETIRADA",
+        items: meats.map((p) => ({ name: p.name, ...ticketQuantity(p.unityType, p.quantity) })),
     };
 }
 

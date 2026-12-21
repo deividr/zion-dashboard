@@ -5,6 +5,7 @@ import { useAuth } from "@clerk/nextjs";
 import type { Order } from "@/domains";
 import { sleep } from "@/lib/background-timer";
 import { useFetchClient } from "@/lib/fetch-client";
+import { fetchMeatProductIds } from "@/lib/meat-products";
 import { printOrderReceipt } from "@/lib/print-order";
 import { getGrantedPort, isWebSerialSupported } from "@/lib/web-serial";
 import { orderEndpoints } from "@/repository/orderRepository";
@@ -66,7 +67,7 @@ export function PrintQueueRunner() {
 
             const orderNumber = order.number.toString().padStart(4, "0");
             try {
-                await printOrderReceipt(order);
+                await printOrderReceipt(order, await fetchMeatProductIds(fetchRef.current));
             } catch (err) {
                 console.error("Erro ao imprimir pedido da fila:", err);
                 addToLog({
