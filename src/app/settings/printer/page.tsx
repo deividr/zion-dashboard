@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Printer, Settings2, Usb } from "lucide-react";
 import { OrderTicketPreview } from "@/components/printer/order-ticket-preview";
+import { PrintQueueCard } from "@/components/printer/print-queue-card";
 import {
     Button,
     Card,
@@ -252,6 +253,8 @@ export default function PrinterSettingsPage() {
                     </div>
                 </CardContent>
             </Card>
+
+            <PrintQueueCard />
 
             <Card>
                 <CardHeader>

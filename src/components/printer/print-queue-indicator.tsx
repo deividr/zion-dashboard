@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { cn } from "@/lib/utils";
+import { PRINT_QUEUE_CARD_ID } from "./print-queue-card";
 import { type PrintQueueState, usePrintQueueStore } from "@/stores/print-queue-store";
 
 const INDICATOR: Record<Exclude<PrintQueueState, "disabled">, { label: string; dot: string }> = {
@@ -21,7 +22,7 @@ export function PrintQueueIndicator() {
     const { label, dot } = INDICATOR[state];
     return (
         <Link
-            href="/print-station"
+            href={`/settings/printer#${PRINT_QUEUE_CARD_ID}`}
             className="ml-auto flex items-center gap-2 rounded-md px-2 py-1 text-sm text-muted-foreground hover:bg-muted"
         >
             <span className={cn("h-2.5 w-2.5 rounded-full", dot)} />

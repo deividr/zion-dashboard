@@ -1,44 +1,31 @@
 "use client";
 
-import { useEffect } from "react";
-import Link from "next/link";
-import { CircleAlert, CircleCheck, Loader2, MonitorDot } from "lucide-react";
-import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui";
-import { useHeaderStore } from "@/stores/header-store";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui";
 import { type PrintQueueState, usePrintQueueStore } from "@/stores/print-queue-store";
+import { CircleAlert, CircleCheck, Loader2, MonitorDot } from "lucide-react";
 
-export default function PrintQueuePage() {
-    const setTitle = useHeaderStore((state) => state.setTitle);
+export const PRINT_QUEUE_CARD_ID = "fila-de-impressao";
+
+export function PrintQueueCard() {
     const state = usePrintQueueStore((store) => store.state);
     const log = usePrintQueueStore((store) => store.log);
 
-    useEffect(() => {
-        setTitle(["Fila de impressão"]);
-    }, [setTitle]);
-
     return (
-        <div className="flex flex-col gap-6">
-            <Card>
-                <CardHeader>
-                    <CardTitle className="flex items-center gap-2">
-                        <MonitorDot className="h-5 w-5" />
-                        Fila de impressão
-                    </CardTitle>
-                    <CardDescription>
-                        No computador ligado à impressora, os pedidos salvos em qualquer aparelho são impressos sozinhos
-                        enquanto alguma página do dashboard estiver aberta, mesmo em segundo plano.
-                    </CardDescription>
-                </CardHeader>
-                <CardContent>
-                    <QueueStatus state={state} />
-                </CardContent>
-            </Card>
+        <Card id={PRINT_QUEUE_CARD_ID} className="scroll-mt-20">
+            <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                    <MonitorDot className="h-5 w-5" />
+                    Fila de impressão
+                </CardTitle>
+                <CardDescription>
+                    Situação da fila neste computador e os últimos cupons impressos desde que o dashboard abriu.
+                </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+                <QueueStatus state={state} />
 
-            <Card>
-                <CardHeader>
-                    <CardTitle className="text-base">Últimas impressões</CardTitle>
-                </CardHeader>
-                <CardContent>
+                <div className="space-y-2">
+                    <p className="text-sm font-medium">Últimas impressões</p>
                     {log.length === 0 ? (
                         <p className="text-sm text-muted-foreground">
                             Nenhum cupom impresso desde que o dashboard abriu.
@@ -63,9 +50,9 @@ export default function PrintQueuePage() {
                             ))}
                         </ul>
                     )}
-                </CardContent>
-            </Card>
-        </div>
+                </div>
+            </CardContent>
+        </Card>
     );
 }
 
@@ -73,12 +60,10 @@ function QueueStatus({ state }: { state: PrintQueueState }) {
     switch (state) {
         case "disabled":
             return (
-                <div className="flex items-center justify-between gap-4">
-                    <p className="text-sm text-muted-foreground">Este computador não imprime a fila de pedidos.</p>
-                    <Button asChild variant="outline">
-                        <Link href="/settings/printer">Configurar</Link>
-                    </Button>
-                </div>
+                <p className="text-sm text-muted-foreground">
+                    Este computador não imprime a fila. Para ligar, marque &quot;Imprimir a fila de pedidos neste
+                    computador&quot; acima.
+                </p>
             );
         case "starting":
             return (
@@ -118,12 +103,9 @@ function QueueStatus({ state }: { state: PrintQueueState }) {
             );
         case "no-printer":
             return (
-                <div className="flex items-center justify-between gap-4">
-                    <p className="text-sm text-destructive">Nenhuma impressora autorizada neste navegador.</p>
-                    <Button asChild variant="outline">
-                        <Link href="/settings/printer">Autorizar impressora</Link>
-                    </Button>
-                </div>
+                <p className="text-sm text-destructive">
+                    Nenhuma impressora autorizada neste navegador. Use &quot;Autorizar impressora&quot; acima.
+                </p>
             );
     }
 }
