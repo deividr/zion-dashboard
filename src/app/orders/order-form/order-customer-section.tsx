@@ -1,5 +1,6 @@
 "use client";
 
+import { AddressForm } from "@/components/address-form";
 import { CardHeaderWithIcon } from "@/components/card-header-with-icon";
 import {
     Button,
@@ -26,9 +27,9 @@ import { useToast } from "@/hooks/use-toast";
 import { useFetchClient } from "@/lib/fetch-client";
 import { cn, formatPhone, parseNumber } from "@/lib/utils";
 import { customerEndpoints } from "@/repository/customerRepository";
-import { CalendarIcon, Loader2, MapPin, Phone, Plus, Search, User } from "lucide-react";
+import { CalendarIcon, Loader2, MapPin, Phone, Plus, User } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { UseFormReturn } from "react-hook-form";
 import { OrderFormData } from ".";
 
@@ -60,6 +61,8 @@ export function OrderCustomerSection({
     const [isSearchingCustomer, setIsSearchingCustomer] = useState(false);
     const [customerNotFound, setCustomerNotFound] = useState(false);
     const [hasSearchedFromUrl, setHasSearchedFromUrl] = useState(false);
+    const [isAddressFormOpen, setIsAddressFormOpen] = useState(false);
+    const lastSearchedPhone = useRef("");
 
     const customerId = form.watch("customerId");
 
@@ -110,12 +113,14 @@ export function OrderCustomerSection({
     useEffect(() => {
         if (selectedCustomer?.phone) {
             setCustomerPhone(selectedCustomer.phone);
+            lastSearchedPhone.current = parseNumber(selectedCustomer.phone);
         }
     }, [selectedCustomer]);
 
     // Função para limpar cliente selecionado (em novos pedidos)
     const handleClearCustomer = () => {
         if (!isEditMode) {
+            lastSearchedPhone.current = "";
             onSelectedCustomerAction(null);
             form.setValue("customerId", "");
             onAddressesAction([]);
@@ -128,6 +133,7 @@ export function OrderCustomerSection({
     // Função para buscar cliente por telefone
     const handleSearchCustomerByPhone = async (phone: string) => {
         const cleanPhone = parseNumber(phone);
+        lastSearchedPhone.current = cleanPhone;
 
         if (cleanPhone.length < 10) {
             form.setValue("customerId", "");
@@ -199,6 +205,20 @@ export function OrderCustomerSection({
         }
     };
 
+    const handleAddressCreated = async (address: Address) => {
+        if (!address.id) return;
+        const previous = address.isDefault ? addresses.map((a) => ({ ...a, isDefault: false })) : addresses;
+        onAddressesAction([...previous, address]);
+        form.setValue("addressId", address.id, { shouldDirty: true });
+    };
+
+    const searchIfPhoneChanged = () => {
+        if (isEditMode || isReadOnly || isSearchingCustomer) return;
+        const cleanPhone = parseNumber(customerPhone);
+        if (!cleanPhone || cleanPhone === lastSearchedPhone.current) return;
+        handleSearchCustomerByPhone(cleanPhone);
+    };
+
     // Função para criar novo cliente
     const handleCreateNewCustomer = () => {
         const cleanPhone = parseNumber(customerPhone);
@@ -239,7 +259,7 @@ export function OrderCustomerSection({
                                 </FormLabel>
                                 <FormControl>
                                     <div className="space-y-2">
-                                        <div className="flex gap-2">
+                                        <div className="relative">
                                             <Input
                                                 value={formatPhone(customerPhone)}
                                                 onChange={(e) => {
@@ -250,38 +270,26 @@ export function OrderCustomerSection({
                                                     }
                                                 }}
                                                 onKeyDown={(e) => {
-                                                    if (e.key === "Enter" && !isEditMode && customerPhone) {
+                                                    if (e.key === "Enter") {
                                                         e.preventDefault();
-                                                        handleSearchCustomerByPhone(customerPhone);
+                                                        searchIfPhoneChanged();
                                                     }
                                                 }}
+                                                onBlur={searchIfPhoneChanged}
                                                 placeholder="(00) 00000-0000"
-                                                disabled={isEditMode || isReadOnly || isSearchingCustomer}
-                                                readOnly={isEditMode || isReadOnly}
+                                                inputMode="tel"
+                                                disabled={isEditMode || isReadOnly}
+                                                readOnly={isEditMode || isReadOnly || isSearchingCustomer}
                                                 className={cn(
-                                                    "flex-1",
+                                                    isSearchingCustomer && "pr-9",
                                                     (isEditMode || isReadOnly) && "cursor-not-allowed bg-muted"
                                                 )}
                                             />
-                                            <Button
-                                                type="button"
-                                                variant="outline"
-                                                size="icon"
-                                                onClick={() => {
-                                                    if (!isEditMode && !isReadOnly && customerPhone) {
-                                                        handleSearchCustomerByPhone(customerPhone);
-                                                    }
-                                                }}
-                                                disabled={
-                                                    isEditMode || isReadOnly || isSearchingCustomer || !customerPhone
-                                                }
-                                            >
-                                                {isSearchingCustomer ? (
-                                                    <Loader2 className="h-4 w-4 animate-spin" />
-                                                ) : (
-                                                    <Search className="h-4 w-4" />
-                                                )}
-                                            </Button>
+                                            {isSearchingCustomer && (
+                                                <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center">
+                                                    <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
+                                                </span>
+                                            )}
                                         </div>
                                         {customerNotFound && !isEditMode && (
                                             <Button
@@ -299,7 +307,7 @@ export function OrderCustomerSection({
                                 <FormMessage />
                                 {!selectedCustomer && !customerNotFound && (
                                     <p className="text-xs text-muted-foreground">
-                                        Digite o telefone do cliente e tecle Enter para buscar
+                                        A busca acontece ao teclar Enter ou sair do campo
                                     </p>
                                 )}
                             </FormItem>
@@ -355,52 +363,92 @@ export function OrderCustomerSection({
                         name="addressId"
                         render={({ field }) => (
                             <FormItem>
-                                <FormLabel className="flex items-center gap-2 text-sm">
-                                    <MapPin className="h-4 w-4" />
-                                    Endereço de Entrega
-                                </FormLabel>
-                                <Select
-                                    onValueChange={(value) => {
-                                        field.onChange(value === "none" ? "" : value);
-                                    }}
-                                    value={field.value || "none"}
-                                    disabled={isReadOnly}
-                                >
-                                    <FormControl>
-                                        <SelectTrigger>
-                                            <SelectValue placeholder="Selecione..." />
-                                        </SelectTrigger>
-                                    </FormControl>
-                                    <SelectContent>
-                                        <SelectItem value="none">
-                                            <span className="text-muted-foreground">Não é entrega (Retirada)</span>
-                                        </SelectItem>
-                                        {addresses.length > 0 ? (
-                                            addresses.map((address) => (
-                                                <SelectItem key={address.id} value={address.id || ""}>
-                                                    <div className="text-xs">
-                                                        <p className="font-medium">
-                                                            {address.street}, {address.number}
-                                                        </p>
-                                                        <p className="text-muted-foreground">{address.neighborhood}</p>
-                                                    </div>
-                                                </SelectItem>
-                                            ))
-                                        ) : (
-                                            <SelectItem value="no-address" disabled>
-                                                <span className="text-muted-foreground">
-                                                    Nenhum endereço cadastrado
-                                                </span>
+                                <div className="flex items-center justify-between">
+                                    <FormLabel className="flex items-center gap-2 text-sm">
+                                        <MapPin className="h-4 w-4" />
+                                        Endereço de Entrega
+                                    </FormLabel>
+                                    {!isReadOnly && addresses.length > 0 && (
+                                        <Button
+                                            type="button"
+                                            variant="link"
+                                            size="sm"
+                                            className="h-auto p-0"
+                                            onClick={() => setIsAddressFormOpen(true)}
+                                        >
+                                            <Plus className="mr-1 h-3 w-3" />
+                                            Novo endereço
+                                        </Button>
+                                    )}
+                                </div>
+                                {!isReadOnly && addresses.length === 0 ? (
+                                    <Button
+                                        type="button"
+                                        variant="outline"
+                                        className="w-full border-dashed"
+                                        onClick={() => setIsAddressFormOpen(true)}
+                                    >
+                                        <Plus className="mr-2 h-4 w-4" />
+                                        Cadastrar endereço de entrega
+                                    </Button>
+                                ) : (
+                                    <Select
+                                        onValueChange={(value) => {
+                                            field.onChange(value === "none" ? "" : value);
+                                        }}
+                                        value={field.value || "none"}
+                                        disabled={isReadOnly}
+                                    >
+                                        <FormControl>
+                                            <SelectTrigger>
+                                                <SelectValue placeholder="Selecione..." />
+                                            </SelectTrigger>
+                                        </FormControl>
+                                        <SelectContent>
+                                            <SelectItem value="none">
+                                                <span className="text-muted-foreground">Não é entrega (Retirada)</span>
                                             </SelectItem>
-                                        )}
-                                    </SelectContent>
-                                </Select>
+                                            {addresses.length > 0 ? (
+                                                addresses.map((address) => (
+                                                    <SelectItem key={address.id} value={address.id || ""}>
+                                                        <div className="text-xs">
+                                                            <p className="font-medium">
+                                                                {address.street}, {address.number}
+                                                            </p>
+                                                            <p className="text-muted-foreground">
+                                                                {address.neighborhood}
+                                                            </p>
+                                                        </div>
+                                                    </SelectItem>
+                                                ))
+                                            ) : (
+                                                <SelectItem value="no-address" disabled>
+                                                    <span className="text-muted-foreground">
+                                                        Nenhum endereço cadastrado
+                                                    </span>
+                                                </SelectItem>
+                                            )}
+                                        </SelectContent>
+                                    </Select>
+                                )}
                                 <FormMessage />
                             </FormItem>
                         )}
                     />
                 )}
             </CardContent>
+
+            {selectedCustomer && !isReadOnly && (
+                <div onSubmit={(e) => e.stopPropagation()}>
+                    <AddressForm
+                        isOpen={isAddressFormOpen}
+                        onOpenChangeAction={setIsAddressFormOpen}
+                        onSubmitAction={handleAddressCreated}
+                        isEditing={false}
+                        customer={selectedCustomer}
+                    />
+                </div>
+            )}
         </Card>
     );
 }

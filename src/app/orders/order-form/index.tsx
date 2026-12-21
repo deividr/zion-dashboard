@@ -3,15 +3,16 @@
 import { Address, Category, Customer, Order, Product } from "@/domains";
 import { useToast } from "@/hooks/use-toast";
 import { useFetchClient } from "@/lib/fetch-client";
+import { calculateDeliveryFee } from "@/lib/delivery-fee";
 import { cn } from "@/lib/utils";
 import { orderEndpoints } from "@/repository/orderRepository";
 import { productEndpoints } from "@/repository/productRepository";
 import { categoryEndpoints } from "@/repository/categoryRepository";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
+import { CreatedOrderSummary, OrderCreatedDialog } from "./order-created-dialog";
 import { OrderCustomerSection } from "./order-customer-section";
 import { OrderMenuSection } from "./order-menu-section";
 import { OrderSummarySection } from "./order-summary-section";
@@ -43,6 +44,15 @@ const orderFormSchema = z.object({
 
 export type OrderFormData = z.infer<typeof orderFormSchema>;
 
+const emptyOrderValues = (): OrderFormData => ({
+    customerId: "",
+    pickupDate: new Date(),
+    orderLocal: "",
+    observations: "",
+    addressId: "",
+    products: [],
+});
+
 interface OrderFormProps {
     initialData?: Order;
     onSaved?: () => void;
@@ -51,12 +61,13 @@ interface OrderFormProps {
 export function OrderForm({ initialData, onSaved }: OrderFormProps) {
     const { fetch } = useFetchClient();
     const { toast } = useToast();
-    const router = useRouter();
     const [isLoading, setIsLoading] = useState(false);
     const [products, setProducts] = useState<Product[]>([]);
     const [addresses, setAddresses] = useState<Address[]>([]);
     const [selectedCustomer, setSelectedCustomer] = useState<Customer | null>(null);
     const [categories, setCategories] = useState<Category[]>([]);
+    const [createdOrder, setCreatedOrder] = useState<CreatedOrderSummary | null>(null);
+    const [formKey, setFormKey] = useState(0);
     const isEditMode = !!initialData?.id;
     const isReadOnly = !!initialData?.isPickedUp;
 
@@ -162,27 +173,39 @@ export function OrderForm({ initialData, onSaved }: OrderFormProps) {
             const endpoint = initialData?.id ? orderEndpoints.update(initialData?.id) : orderEndpoints.create();
             const method = initialData?.id ? "PUT" : "POST";
 
-            const result = await fetch<{ id: string }>(endpoint, {
+            const result = await fetch<{ id: string; number: string }>(endpoint, {
                 method,
                 body: JSON.stringify(orderData),
             });
 
-            toast({
-                variant: "success",
-                description: `Pedido ${initialData?.id ? "atualizado" : "criado"} com sucesso!`,
-            });
-
             if (initialData?.id) {
+                toast({ variant: "success", description: "Pedido atualizado com sucesso!" });
                 form.reset(data);
                 onSaved?.();
             } else if (result?.id) {
-                router.push(`/orders/${result.id}`);
+                const address = addresses.find((a) => a.id === data.addressId);
+                const subtotal = data.products.reduce((sum, p) => sum + p.price * p.quantity, 0);
+                setCreatedOrder({
+                    number: result.number,
+                    customerName: selectedCustomer?.name,
+                    pickupDate: data.pickupDate,
+                    deliveryAddress: address ? `${address.street}, ${address.number}` : undefined,
+                    total: subtotal + (address ? calculateDeliveryFee(address.distance) : 0),
+                });
             }
         } catch (error) {
             console.error("Erro ao salvar pedido:", error);
         } finally {
             setIsLoading(false);
         }
+    };
+
+    const startNewOrder = () => {
+        form.reset(emptyOrderValues());
+        setSelectedCustomer(null);
+        setAddresses([]);
+        setFormKey((key) => key + 1);
+        setCreatedOrder(null);
     };
 
     return (
@@ -195,6 +218,7 @@ export function OrderForm({ initialData, onSaved }: OrderFormProps) {
                     </div>
                 )}
                 <div
+                    key={formKey}
                     className={cn(
                         "grid h-full grid-cols-1 gap-4",
                         isReadOnly ? "mx-auto max-w-3xl" : "lg:grid-cols-[3fr_2fr]"
@@ -232,6 +256,7 @@ export function OrderForm({ initialData, onSaved }: OrderFormProps) {
                     </div>
                 </div>
             </form>
+            <OrderCreatedDialog order={createdOrder} onConfirmAction={startNewOrder} />
         </Form>
     );
 }
