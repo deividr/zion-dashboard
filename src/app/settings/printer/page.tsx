@@ -264,7 +264,7 @@ export default function PrinterSettingsPage() {
                     <OrderTicketPreview
                         data={{
                             orderNumber: "001",
-                            date: new Date().toLocaleString("pt-BR"),
+                            date: "21/12/2026, 14:30:00",
                             pickupDate: "23/12/2026 (QUA)",
                             customerName: "João Silva",
                             customerPhone: "(11) 99999-9999",
