@@ -1,18 +1,8 @@
 "use client";
 
+import { ConfirmDialog } from "@/components/dialogs/confirm-dialog";
 import { CardHeaderWithIcon } from "@/components/card-header-with-icon";
 import { Avatar, AvatarFallback, AvatarImage, Card, CardContent, CardFooter } from "@/components/ui";
-import {
-    AlertDialog,
-    AlertDialogAction,
-    AlertDialogCancel,
-    AlertDialogContent,
-    AlertDialogDescription,
-    AlertDialogFooter,
-    AlertDialogHeader,
-    AlertDialogTitle,
-    AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
@@ -326,37 +316,18 @@ export function CustomerForm({ customer, children, returnToOrder = false, phoneF
                                     {customer.id ? "Salvar" : "Adicionar"}
                                 </Button>
                                 {customer.id && (
-                                    <AlertDialog>
-                                        <AlertDialogTrigger asChild>
+                                    <ConfirmDialog
+                                        title="Tem certeza que quer excluir esse cliente?"
+                                        description="Essa ação não pode ser desfeita."
+                                        onConfirmAction={handleDelete}
+                                        isLoading={loading}
+                                        trigger={
                                             <Button variant="destructive" type="button" disabled={loading}>
                                                 <Trash2 />
                                                 Excluir
                                             </Button>
-                                        </AlertDialogTrigger>
-                                        <AlertDialogContent>
-                                            <AlertDialogHeader>
-                                                <AlertDialogTitle>
-                                                    Tem certeza que quer excluir esse cliente?
-                                                </AlertDialogTitle>
-                                                <AlertDialogDescription>
-                                                    Essa ação não pode ser desfeita.
-                                                </AlertDialogDescription>
-                                            </AlertDialogHeader>
-                                            <AlertDialogFooter>
-                                                <AlertDialogCancel>Cancelar</AlertDialogCancel>
-                                                <AlertDialogAction asChild>
-                                                    <Button
-                                                        variant="destructive"
-                                                        type="button"
-                                                        onClick={handleDelete}
-                                                        disabled={loading}
-                                                    >
-                                                        Continuar
-                                                    </Button>
-                                                </AlertDialogAction>
-                                            </AlertDialogFooter>
-                                        </AlertDialogContent>
-                                    </AlertDialog>
+                                        }
+                                    />
                                 )}
                             </div>
                         </CardFooter>

@@ -1,16 +1,6 @@
 "use client";
 
-import {
-    AlertDialog,
-    AlertDialogAction,
-    AlertDialogCancel,
-    AlertDialogContent,
-    AlertDialogDescription,
-    AlertDialogFooter,
-    AlertDialogHeader,
-    AlertDialogTitle,
-    AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
+import { ConfirmDialog } from "@/components/dialogs/confirm-dialog";
 import { Avatar, AvatarFallback, AvatarImage, Card, CardContent, CardFooter } from "@/components/ui";
 import { Button } from "@/components/ui/button";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
@@ -484,37 +474,18 @@ export default function ProductDetail() {
                                     {product?.id === "new" ? "Adicionar" : "Salvar"}
                                 </Button>
                                 {product.id !== "new" && (
-                                    <AlertDialog>
-                                        <AlertDialogTrigger asChild>
+                                    <ConfirmDialog
+                                        title="Tem certeza que quer excluir esse produto?"
+                                        description="Essa ação não pode ser desfeita."
+                                        onConfirmAction={handleDelete}
+                                        isLoading={loading}
+                                        trigger={
                                             <Button variant="destructive" type="button" disabled={loading}>
                                                 <Trash2 />
                                                 Excluir
                                             </Button>
-                                        </AlertDialogTrigger>
-                                        <AlertDialogContent>
-                                            <AlertDialogHeader>
-                                                <AlertDialogTitle>
-                                                    Tem certeza que quer excluir esse produto?
-                                                </AlertDialogTitle>
-                                                <AlertDialogDescription>
-                                                    Essa ação não pode ser desfeita.
-                                                </AlertDialogDescription>
-                                            </AlertDialogHeader>
-                                            <AlertDialogFooter>
-                                                <AlertDialogCancel>Cancelar</AlertDialogCancel>
-                                                <AlertDialogAction asChild>
-                                                    <Button
-                                                        variant="destructive"
-                                                        type="button"
-                                                        onClick={handleDelete}
-                                                        disabled={loading}
-                                                    >
-                                                        Continuar
-                                                    </Button>
-                                                </AlertDialogAction>
-                                            </AlertDialogFooter>
-                                        </AlertDialogContent>
-                                    </AlertDialog>
+                                        }
+                                    />
                                 )}
                             </div>
                         </CardFooter>

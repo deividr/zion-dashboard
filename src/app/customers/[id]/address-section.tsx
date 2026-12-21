@@ -1,21 +1,12 @@
 "use client";
 
+import { ConfirmDialog } from "@/components/dialogs/confirm-dialog";
 import { Button } from "@/components/ui/button";
-import {
-    AlertDialog,
-    AlertDialogAction,
-    AlertDialogCancel,
-    AlertDialogContent,
-    AlertDialogDescription,
-    AlertDialogFooter,
-    AlertDialogHeader,
-    AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
 import { Address, Customer } from "@/domains";
 import { useToast } from "@/hooks/use-toast";
 import { MapPin, Pencil, Trash2, Plus } from "lucide-react";
 import { useState, useEffect } from "react";
-import { AddressForm } from "./address-form";
+import { AddressForm } from "@/components/address-form";
 import { useFetchClient } from "@/lib/fetch-client";
 
 interface AddressSectionProps {
@@ -213,32 +204,17 @@ export function AddressSection({ initialAddresses, customer }: AddressSectionPro
                 customer={customer}
             />
 
-            <AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
-                <AlertDialogContent>
-                    <AlertDialogHeader>
-                        <AlertDialogTitle>Excluir Endereço</AlertDialogTitle>
-                        <AlertDialogDescription>
-                            Tem certeza que deseja excluir este endereço? Esta ação não pode ser desfeita.
-                        </AlertDialogDescription>
-                    </AlertDialogHeader>
-                    <AlertDialogFooter>
-                        <AlertDialogCancel
-                            onClick={() => {
-                                setShowDeleteDialog(false);
-                                setAddressToDelete(null);
-                            }}
-                        >
-                            Cancelar
-                        </AlertDialogCancel>
-                        <AlertDialogAction
-                            onClick={confirmDeleteAddress}
-                            className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                        >
-                            Excluir
-                        </AlertDialogAction>
-                    </AlertDialogFooter>
-                </AlertDialogContent>
-            </AlertDialog>
+            <ConfirmDialog
+                open={showDeleteDialog}
+                onOpenChangeAction={(open) => {
+                    setShowDeleteDialog(open);
+                    if (!open) setAddressToDelete(null);
+                }}
+                title="Excluir endereço"
+                description="Tem certeza que deseja excluir este endereço? Esta ação não pode ser desfeita."
+                confirmLabel="Excluir"
+                onConfirmAction={confirmDeleteAddress}
+            />
         </div>
     );
 }
