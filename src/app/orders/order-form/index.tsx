@@ -3,6 +3,7 @@
 import { Address, Category, Customer, Order, Product } from "@/domains";
 import { useToast } from "@/hooks/use-toast";
 import { useFetchClient } from "@/lib/fetch-client";
+import { cn } from "@/lib/utils";
 import { orderEndpoints } from "@/repository/orderRepository";
 import { productEndpoints } from "@/repository/productRepository";
 import { categoryEndpoints } from "@/repository/categoryRepository";
@@ -194,20 +195,11 @@ export function OrderForm({ initialData, onSaved }: OrderFormProps) {
                     </div>
                 )}
                 <div
-                    className={`grid grid-cols-1 ${isReadOnly ? "lg:grid-cols-[1fr_1fr]" : "lg:grid-cols-[1fr_2fr_1fr]"} h-full gap-4`}
+                    className={cn(
+                        "grid h-full grid-cols-1 gap-4",
+                        isReadOnly ? "mx-auto max-w-3xl" : "lg:grid-cols-[3fr_2fr]"
+                    )}
                 >
-                    {/* Coluna Esquerda: Identificação do Cliente */}
-                    <OrderCustomerSection
-                        form={form}
-                        selectedCustomer={selectedCustomer}
-                        onSelectedCustomerAction={setSelectedCustomer}
-                        addresses={addresses}
-                        onAddressesAction={setAddresses}
-                        isEditMode={isEditMode}
-                        isReadOnly={isReadOnly}
-                    />
-
-                    {/* Coluna Central: Cardápio */}
                     {!isReadOnly && (
                         <OrderMenuSection
                             form={form}
@@ -218,15 +210,26 @@ export function OrderForm({ initialData, onSaved }: OrderFormProps) {
                         />
                     )}
 
-                    {/* Coluna Direita: Resumo do Pedido */}
-                    <OrderSummarySection
-                        form={form}
-                        products={products}
-                        addresses={addresses}
-                        isLoading={isLoading}
-                        isEditingMode={isEditMode}
-                        isReadOnly={isReadOnly}
-                    />
+                    <div className="flex flex-col gap-4 lg:h-[calc(100vh-200px)]">
+                        <OrderCustomerSection
+                            form={form}
+                            selectedCustomer={selectedCustomer}
+                            onSelectedCustomerAction={setSelectedCustomer}
+                            addresses={addresses}
+                            onAddressesAction={setAddresses}
+                            isEditMode={isEditMode}
+                            isReadOnly={isReadOnly}
+                        />
+
+                        <OrderSummarySection
+                            form={form}
+                            products={products}
+                            addresses={addresses}
+                            isLoading={isLoading}
+                            isEditingMode={isEditMode}
+                            isReadOnly={isReadOnly}
+                        />
+                    </div>
                 </div>
             </form>
         </Form>

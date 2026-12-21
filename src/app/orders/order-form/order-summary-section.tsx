@@ -1,12 +1,11 @@
 "use client";
 
+import { CardHeaderWithIcon } from "@/components/card-header-with-icon";
 import {
     Badge,
     Button,
     Card,
     CardContent,
-    CardHeader,
-    CardTitle,
     FormControl,
     FormField,
     FormItem,
@@ -68,113 +67,97 @@ export function OrderSummarySection({
     };
 
     return (
-        <Card className="flex h-[calc(100vh-200px)] flex-col">
-            <CardHeader className="p-6 pb-4">
-                <CardTitle className="flex items-center gap-2">
-                    <ShoppingCart className="h-5 w-5" />
-                    Resumo do Pedido
-                </CardTitle>
-                <Badge variant="secondary" className="w-fit">
-                    {cartItems.length} {cartItems.length === 1 ? "item" : "itens"}
-                </Badge>
-            </CardHeader>
+        <Card className="flex min-h-[420px] flex-col lg:min-h-0 lg:flex-1">
+            <CardHeaderWithIcon
+                icon={ShoppingCart}
+                title="Resumo do Pedido"
+                action={
+                    <Badge variant="secondary">
+                        {cartItems.length} {cartItems.length === 1 ? "item" : "itens"}
+                    </Badge>
+                }
+            />
 
             <CardContent className="flex flex-1 flex-col gap-4 overflow-hidden p-6 pt-0">
                 {/* Lista de Produtos */}
-                <div className="flex-1 space-y-3 overflow-y-auto">
+                <div className="min-h-0 flex-1 overflow-y-auto">
                     {cartItems.length === 0 ? (
                         <div className="py-8 text-center text-muted-foreground">
                             <ShoppingCart className="mx-auto mb-2 h-12 w-12 opacity-50" />
                             <p className="text-sm">Nenhum produto adicionado</p>
                         </div>
                     ) : (
-                        cartItems.map((item, index) => {
-                            // Buscar nomes dos subprodutos
-                            const subProductNames = item.subProducts
-                                ?.map((subProduct) => {
-                                    const product = products.find((p) => p.id === subProduct.productId);
-                                    return product?.name;
-                                })
-                                .filter(Boolean);
+                        <ul className="divide-y">
+                            {cartItems.map((item, index) => {
+                                const subProductNames = item.subProducts
+                                    ?.map((subProduct) => products.find((p) => p.id === subProduct.productId)?.name)
+                                    .filter(Boolean);
+                                const step = item.unityType === "UN" ? 1 : 0.25;
+                                const quantityLabel = `${
+                                    item.unityType === "UN" ? item.quantity : item.quantity.toFixed(2).replace(".", ",")
+                                } ${item.unityType.toLowerCase()}`;
 
-                            return (
-                                <Card key={`${item.productId}-${index}`} className="shadow-sm">
-                                    <CardContent className="p-3">
-                                        <div className="mb-2 flex items-start justify-between gap-2">
-                                            <div className="min-w-0 flex-1">
-                                                <h4 className="truncate text-sm font-medium">{item.name}</h4>
-                                                {subProductNames && subProductNames.length > 0 && (
-                                                    <p className="text-xs text-muted-foreground">
-                                                        + {subProductNames.join(", ")}
-                                                    </p>
-                                                )}
-                                                <p className="text-sm font-semibold text-primary">
-                                                    {formatCurrency(item.price)}
+                                return (
+                                    <li key={`${item.productId}-${index}`} className="flex items-center gap-3 py-2">
+                                        <div className="min-w-0 flex-1">
+                                            <p className="truncate text-sm font-medium">{item.name}</p>
+                                            {subProductNames && subProductNames.length > 0 && (
+                                                <p className="truncate text-xs text-muted-foreground">
+                                                    + {subProductNames.join(", ")}
                                                 </p>
-                                            </div>
-                                            {!isReadOnly && (
-                                                <Button
-                                                    type="button"
-                                                    variant="ghost"
-                                                    size="icon"
-                                                    className="h-6 w-6"
-                                                    onClick={() => handleRemoveItem(index)}
-                                                >
-                                                    <Trash2 className="h-3 w-3 text-destructive" />
-                                                </Button>
                                             )}
                                         </div>
 
-                                        <div className="flex items-center justify-between">
+                                        {isReadOnly ? (
+                                            <span className="text-xs text-muted-foreground">{quantityLabel}</span>
+                                        ) : (
                                             <div className="flex items-center gap-1">
-                                                {!isReadOnly && (
-                                                    <Button
-                                                        type="button"
-                                                        variant="outline"
-                                                        size="icon"
-                                                        className="h-6 w-6"
-                                                        onClick={() =>
-                                                            handleQuantityChange(
-                                                                index,
-                                                                item.unityType === "UN" ? -1 : -0.25
-                                                            )
-                                                        }
-                                                    >
-                                                        <Minus className="h-3 w-3" />
-                                                    </Button>
-                                                )}
-
-                                                <span className="min-w-[50px] text-center text-xs font-medium">
-                                                    {item.unityType === "UN" ? item.quantity : item.quantity.toFixed(2)}{" "}
-                                                    {item.unityType.toLowerCase()}
+                                                <Button
+                                                    type="button"
+                                                    variant="outline"
+                                                    size="icon"
+                                                    className="h-6 w-6"
+                                                    aria-label="Diminuir quantidade"
+                                                    onClick={() => handleQuantityChange(index, -step)}
+                                                >
+                                                    <Minus className="h-3 w-3" />
+                                                </Button>
+                                                <span className="min-w-[52px] text-center text-xs font-medium tabular-nums">
+                                                    {quantityLabel}
                                                 </span>
-
-                                                {!isReadOnly && (
-                                                    <Button
-                                                        type="button"
-                                                        variant="outline"
-                                                        size="icon"
-                                                        className="h-6 w-6"
-                                                        onClick={() =>
-                                                            handleQuantityChange(
-                                                                index,
-                                                                item.unityType === "UN" ? 1 : 0.25
-                                                            )
-                                                        }
-                                                    >
-                                                        <Plus className="h-3 w-3" />
-                                                    </Button>
-                                                )}
+                                                <Button
+                                                    type="button"
+                                                    variant="outline"
+                                                    size="icon"
+                                                    className="h-6 w-6"
+                                                    aria-label="Aumentar quantidade"
+                                                    onClick={() => handleQuantityChange(index, step)}
+                                                >
+                                                    <Plus className="h-3 w-3" />
+                                                </Button>
                                             </div>
+                                        )}
 
-                                            <span className="text-sm font-semibold">
-                                                {formatCurrency(item.price * item.quantity)}
-                                            </span>
-                                        </div>
-                                    </CardContent>
-                                </Card>
-                            );
-                        })
+                                        <span className="w-20 text-right text-sm font-semibold tabular-nums">
+                                            {formatCurrency(item.price * item.quantity)}
+                                        </span>
+
+                                        {!isReadOnly && (
+                                            <Button
+                                                type="button"
+                                                variant="ghost"
+                                                size="icon"
+                                                className="h-7 w-7"
+                                                aria-label="Remover item"
+                                                onClick={() => handleRemoveItem(index)}
+                                            >
+                                                <Trash2 className="h-3.5 w-3.5 text-destructive" />
+                                            </Button>
+                                        )}
+                                    </li>
+                                );
+                            })}
+                        </ul>
                     )}
                 </div>
 
@@ -208,27 +191,15 @@ export function OrderSummarySection({
                     </div>
 
                     {addresses.length > 0 && (
-                        <>
-                            <div className="flex items-center justify-between text-sm">
-                                <span className="flex items-center gap-1 text-muted-foreground">
-                                    <Truck className="h-3 w-3" />
-                                    Taxa de entrega
-                                </span>
-                                <span className="font-medium">
-                                    {selectedAddressId ? formatCurrency(deliveryFee) : "Selecione endereço"}
-                                </span>
-                            </div>
-
-                            {selectedAddress && (
-                                <div className="rounded bg-muted p-2 text-xs text-muted-foreground">
-                                    <p className="font-medium">Entregar em:</p>
-                                    <p>
-                                        {selectedAddress.street}, {selectedAddress.number} -{" "}
-                                        {selectedAddress.neighborhood}
-                                    </p>
-                                </div>
-                            )}
-                        </>
+                        <div className="flex items-center justify-between text-sm">
+                            <span className="flex items-center gap-1 text-muted-foreground">
+                                <Truck className="h-3 w-3" />
+                                Taxa de entrega
+                            </span>
+                            <span className="font-medium">
+                                {selectedAddressId ? formatCurrency(deliveryFee) : "Selecione endereço"}
+                            </span>
+                        </div>
                     )}
 
                     <Separator />

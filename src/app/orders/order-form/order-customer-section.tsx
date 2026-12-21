@@ -2,9 +2,6 @@
 
 import { CardHeaderWithIcon } from "@/components/card-header-with-icon";
 import {
-    Avatar,
-    AvatarFallback,
-    AvatarImage,
     Button,
     Calendar,
     Card,
@@ -224,53 +221,30 @@ export function OrderCustomerSection({
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [phoneFromUrl, isEditMode, hasSearchedFromUrl, selectedCustomer]);
 
-    const customerInitials =
-        selectedCustomer?.name
-            ?.split(" ")
-            .map((n) => n[0])
-            .join("")
-            .toUpperCase() || "?";
-
     return (
-        <Card className="flex h-[calc(100vh-200px)] flex-col">
+        <Card className="flex-shrink-0">
             <CardHeaderWithIcon icon={User} title="Identificação do Cliente" />
-            <CardContent className="flex-1 space-y-4">
-                {/* Avatar e Nome */}
-                <div className="flex flex-col items-center gap-3 text-center">
-                    <Avatar className="h-16 w-16">
-                        <AvatarImage src="" />
-                        <AvatarFallback className="bg-primary/10 text-lg font-semibold text-primary">
-                            {customerInitials}
-                        </AvatarFallback>
-                    </Avatar>
-                    {selectedCustomer && (
-                        <div>
-                            <p className="font-semibold">{selectedCustomer.name}</p>
-                            <p className="text-sm text-muted-foreground">{formatPhone(selectedCustomer.phone)}</p>
-                        </div>
-                    )}
-                </div>
+            <CardContent className="space-y-4">
+                {selectedCustomer && <p className="truncate text-lg font-semibold">{selectedCustomer.name}</p>}
 
-                {/* Busca por Telefone */}
-                <FormField
-                    control={form.control}
-                    name="customerId"
-                    render={() => (
-                        <FormItem>
-                            <FormLabel className="flex items-center gap-2 text-sm">
-                                <Phone className="h-4 w-4" />
-                                Telefone
-                            </FormLabel>
-                            <FormControl>
-                                <div className="space-y-2">
-                                    <div className="flex gap-2">
-                                        <div className="relative flex-1">
+                <div className="grid gap-4 sm:grid-cols-2">
+                    <FormField
+                        control={form.control}
+                        name="customerId"
+                        render={() => (
+                            <FormItem>
+                                <FormLabel className="flex items-center gap-2 text-sm">
+                                    <Phone className="h-4 w-4" />
+                                    Telefone
+                                </FormLabel>
+                                <FormControl>
+                                    <div className="space-y-2">
+                                        <div className="flex gap-2">
                                             <Input
                                                 value={formatPhone(customerPhone)}
                                                 onChange={(e) => {
                                                     const rawValue = parseNumber(e.target.value);
                                                     setCustomerPhone(rawValue);
-                                                    // Limpar cliente quando mudar o telefone em novos pedidos
                                                     if (!isEditMode && selectedCustomer) {
                                                         handleClearCustomer();
                                                     }
@@ -285,47 +259,96 @@ export function OrderCustomerSection({
                                                 disabled={isEditMode || isReadOnly || isSearchingCustomer}
                                                 readOnly={isEditMode || isReadOnly}
                                                 className={cn(
+                                                    "flex-1",
                                                     (isEditMode || isReadOnly) && "cursor-not-allowed bg-muted"
                                                 )}
                                             />
-                                        </div>
-                                        <Button
-                                            type="button"
-                                            variant="outline"
-                                            size="icon"
-                                            onClick={() => {
-                                                if (!isEditMode && !isReadOnly && customerPhone) {
-                                                    handleSearchCustomerByPhone(customerPhone);
+                                            <Button
+                                                type="button"
+                                                variant="outline"
+                                                size="icon"
+                                                onClick={() => {
+                                                    if (!isEditMode && !isReadOnly && customerPhone) {
+                                                        handleSearchCustomerByPhone(customerPhone);
+                                                    }
+                                                }}
+                                                disabled={
+                                                    isEditMode || isReadOnly || isSearchingCustomer || !customerPhone
                                                 }
-                                            }}
-                                            disabled={isEditMode || isReadOnly || isSearchingCustomer || !customerPhone}
-                                        >
-                                            {isSearchingCustomer ? (
-                                                <Loader2 className="h-4 w-4 animate-spin" />
-                                            ) : (
-                                                <Search className="h-4 w-4" />
-                                            )}
-                                        </Button>
+                                            >
+                                                {isSearchingCustomer ? (
+                                                    <Loader2 className="h-4 w-4 animate-spin" />
+                                                ) : (
+                                                    <Search className="h-4 w-4" />
+                                                )}
+                                            </Button>
+                                        </div>
+                                        {customerNotFound && !isEditMode && (
+                                            <Button
+                                                type="button"
+                                                variant="default"
+                                                className="w-full"
+                                                onClick={handleCreateNewCustomer}
+                                            >
+                                                <Plus className="mr-2 h-4 w-4" />
+                                                Criar Novo Cliente
+                                            </Button>
+                                        )}
                                     </div>
-                                    {customerNotFound && !isEditMode && (
-                                        <Button
-                                            type="button"
-                                            variant="default"
-                                            className="w-full"
-                                            onClick={handleCreateNewCustomer}
-                                        >
-                                            <Plus className="mr-2 h-4 w-4" />
-                                            Criar Novo Cliente
-                                        </Button>
-                                    )}
-                                </div>
-                            </FormControl>
-                            <FormMessage />
-                        </FormItem>
-                    )}
-                />
+                                </FormControl>
+                                <FormMessage />
+                                {!selectedCustomer && !customerNotFound && (
+                                    <p className="text-xs text-muted-foreground">
+                                        Digite o telefone do cliente e tecle Enter para buscar
+                                    </p>
+                                )}
+                            </FormItem>
+                        )}
+                    />
 
-                {/* Endereço de Entrega */}
+                    <FormField
+                        control={form.control}
+                        name="pickupDate"
+                        render={({ field }) => (
+                            <FormItem>
+                                <FormLabel className="flex items-center gap-2 text-sm">
+                                    <CalendarIcon className="h-4 w-4" />
+                                    Data de Retirada
+                                </FormLabel>
+                                <Popover>
+                                    <PopoverTrigger asChild>
+                                        <FormControl>
+                                            <Button
+                                                type="button"
+                                                variant="outline"
+                                                disabled={isReadOnly}
+                                                className={cn(
+                                                    "w-full justify-start text-left font-normal",
+                                                    !field.value && "text-muted-foreground",
+                                                    isReadOnly && "cursor-not-allowed bg-muted"
+                                                )}
+                                            >
+                                                {field.value
+                                                    ? field.value.toLocaleDateString("pt-BR")
+                                                    : "Selecione a data"}
+                                            </Button>
+                                        </FormControl>
+                                    </PopoverTrigger>
+                                    <PopoverContent className="w-auto p-0" align="start">
+                                        <Calendar
+                                            mode="single"
+                                            selected={field.value}
+                                            onSelect={(date) => date && field.onChange(date)}
+                                            captionLayout="dropdown"
+                                        />
+                                    </PopoverContent>
+                                </Popover>
+                                <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+                </div>
+
                 {selectedCustomer && (
                     <FormField
                         control={form.control}
@@ -338,7 +361,6 @@ export function OrderCustomerSection({
                                 </FormLabel>
                                 <Select
                                     onValueChange={(value) => {
-                                        // Permite limpar a seleção (valor vazio)
                                         field.onChange(value === "none" ? "" : value);
                                     }}
                                     value={field.value || "none"}
@@ -377,53 +399,6 @@ export function OrderCustomerSection({
                             </FormItem>
                         )}
                     />
-                )}
-
-                {/* Data de Retirada */}
-                <FormField
-                    control={form.control}
-                    name="pickupDate"
-                    render={({ field }) => (
-                        <FormItem>
-                            <FormLabel className="flex items-center gap-2 text-sm">
-                                <CalendarIcon className="h-4 w-4" />
-                                Data de Retirada
-                            </FormLabel>
-                            <Popover>
-                                <PopoverTrigger asChild>
-                                    <FormControl>
-                                        <Button
-                                            type="button"
-                                            variant="outline"
-                                            disabled={isReadOnly}
-                                            className={cn(
-                                                "w-full justify-start text-left font-normal",
-                                                !field.value && "text-muted-foreground",
-                                                isReadOnly && "cursor-not-allowed bg-muted"
-                                            )}
-                                        >
-                                            {field.value ? field.value.toLocaleDateString("pt-BR") : "Selecione a data"}
-                                        </Button>
-                                    </FormControl>
-                                </PopoverTrigger>
-                                <PopoverContent className="w-auto p-0" align="start">
-                                    <Calendar
-                                        mode="single"
-                                        selected={field.value}
-                                        onSelect={(date) => date && field.onChange(date)}
-                                        captionLayout="dropdown"
-                                    />
-                                </PopoverContent>
-                            </Popover>
-                            <FormMessage />
-                        </FormItem>
-                    )}
-                />
-
-                {!selectedCustomer && (
-                    <div className="py-8 text-center text-muted-foreground">
-                        <p className="text-sm">Digite o telefone do cliente para buscar</p>
-                    </div>
                 )}
             </CardContent>
         </Card>

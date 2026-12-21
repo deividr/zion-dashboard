@@ -1,12 +1,14 @@
 import { CardHeader, CardTitle } from "@/components/ui";
 import { LucideIcon } from "lucide-react";
+import { ReactNode } from "react";
 
 interface CardHeaderWithIconProps {
     icon: LucideIcon;
     title: string;
+    action?: ReactNode;
 }
 
-export function CardHeaderWithIcon({ icon: Icon, title }: CardHeaderWithIconProps) {
+export function CardHeaderWithIcon({ icon: Icon, title, action }: CardHeaderWithIconProps) {
     return (
         <CardHeader>
             <CardTitle className="flex items-center gap-3">
@@ -14,6 +16,7 @@ export function CardHeaderWithIcon({ icon: Icon, title }: CardHeaderWithIconProp
                     <Icon className="h-5 w-5 text-primary-foreground" />
                 </div>
                 {title}
+                {action && <div className="ml-auto">{action}</div>}
             </CardTitle>
         </CardHeader>
     );
