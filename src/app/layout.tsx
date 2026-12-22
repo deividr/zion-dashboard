@@ -47,7 +47,7 @@ export default async function RootLayout({
                             <AppSidebar />
                             <main className="w-full">
                                 <SiteHeader />
-                                <div className="container p-10">{children}</div>
+                                <div className="container p-4 md:p-6 xl:p-10">{children}</div>
                                 <Toaster />
                                 <PrintQueueRunner />
                             </main>

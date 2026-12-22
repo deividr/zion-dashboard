@@ -10,13 +10,15 @@ import { productEndpoints } from "@/repository/productRepository";
 import { categoryEndpoints } from "@/repository/categoryRepository";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useForm } from "react-hook-form";
+import { useFieldArray, useForm } from "react-hook-form";
 import { z } from "zod";
 import { CreatedOrderSummary, OrderCreatedDialog } from "./order-created-dialog";
 import { OrderCustomerSection } from "./order-customer-section";
-import { OrderMenuSection } from "./order-menu-section";
-import { OrderSummarySection } from "./order-summary-section";
-import { isDialogOpen } from "./keyboard";
+import { OrderEntrySection } from "./order-entry-section";
+import { itemsSubtotal } from "./order-items";
+import { OrderItemsSection } from "./order-items-section";
+import { OrderObservationsSection, OrderTotalsSection } from "./order-checkout-section";
+import { focusById, isDialogOpen, PRODUCT_SEARCH_ID } from "./keyboard";
 import { Form } from "@/components/ui";
 import { AlertTriangle } from "lucide-react";
 
@@ -69,6 +71,7 @@ export function OrderForm({ initialData, onSaved }: OrderFormProps) {
     const [categories, setCategories] = useState<Category[]>([]);
     const [createdOrder, setCreatedOrder] = useState<CreatedOrderSummary | null>(null);
     const [formKey, setFormKey] = useState(0);
+    const [hasPendingItem, setHasPendingItem] = useState(false);
     const formRef = useRef<HTMLFormElement>(null);
     const isEditMode = !!initialData?.id;
     const isReadOnly = !!initialData?.isPickedUp;
@@ -92,6 +95,8 @@ export function OrderForm({ initialData, onSaved }: OrderFormProps) {
                 })) ?? [],
         },
     });
+
+    const { fields, append, remove } = useFieldArray({ control: form.control, name: "products" });
 
     useEffect(() => {
         const loadProducts = async () => {
@@ -140,6 +145,7 @@ export function OrderForm({ initialData, onSaved }: OrderFormProps) {
         const submitShortcut = (event: KeyboardEvent) => {
             if (event.key !== "Enter" || !(event.ctrlKey || event.metaKey) || isDialogOpen()) return;
             event.preventDefault();
+            if (document.activeElement?.getAttribute("aria-invalid") === "true") return;
             formRef.current?.querySelector<HTMLButtonElement>('button[type="submit"]')?.click();
         };
         document.addEventListener("keydown", submitShortcut);
@@ -162,6 +168,15 @@ export function OrderForm({ initialData, onSaved }: OrderFormProps) {
     );
 
     const onSubmit = async (data: OrderFormData) => {
+        if (hasPendingItem) {
+            toast({
+                variant: "destructive",
+                description: "Há um produto ainda não adicionado. Adicione ou limpe o campo antes de salvar.",
+            });
+            focusById(PRODUCT_SEARCH_ID);
+            return;
+        }
+
         try {
             setIsLoading(true);
 
@@ -176,7 +191,7 @@ export function OrderForm({ initialData, onSaved }: OrderFormProps) {
                     productId: p.productId,
                     name: p.name,
                     unityType: p.unityType,
-                    quantity: p.unityType === "UN" ? p.quantity : p.quantity * 1000,
+                    quantity: p.unityType === "UN" ? p.quantity : Math.round(p.quantity * 1000),
                     price: p.price,
                     subProducts: p.subProducts,
                 })),
@@ -196,13 +211,12 @@ export function OrderForm({ initialData, onSaved }: OrderFormProps) {
                 onSaved?.();
             } else if (result?.id) {
                 const address = addresses.find((a) => a.id === data.addressId);
-                const subtotal = data.products.reduce((sum, p) => sum + p.price * p.quantity, 0);
                 setCreatedOrder({
                     number: result.number,
                     customerName: selectedCustomer?.name,
                     pickupDate: data.pickupDate,
                     deliveryAddress: address ? `${address.street}, ${address.number}` : undefined,
-                    total: subtotal + (address ? calculateDeliveryFee(address.distance) : 0),
+                    total: itemsSubtotal(data.products) + (address ? calculateDeliveryFee(address.distance) : 0),
                 });
             }
         } catch (error) {
@@ -229,24 +243,15 @@ export function OrderForm({ initialData, onSaved }: OrderFormProps) {
                         <p className="text-sm font-medium">Este pedido já foi entregue e não pode ser editado.</p>
                     </div>
                 )}
-                <div
-                    key={formKey}
-                    className={cn(
-                        "grid h-full grid-cols-1 gap-4",
-                        isReadOnly ? "mx-auto max-w-3xl" : "lg:grid-cols-[3fr_2fr]"
-                    )}
-                >
-                    {!isReadOnly && (
-                        <OrderMenuSection
-                            form={form}
-                            products={products}
-                            categories={categories}
-                            subProducts={subProducts}
-                            isMassasProductAction={isMassasProduct}
-                        />
-                    )}
-
-                    <div className="flex flex-col gap-4 lg:h-[calc(100vh-200px)]">
+                <div key={formKey} className="[container:order-form/inline-size]">
+                    <div
+                        className={cn(
+                            "flex flex-col gap-4",
+                            isReadOnly
+                                ? "mx-auto max-w-3xl"
+                                : "split:grid split:grid-cols-[minmax(0,1fr)_22rem] split:grid-rows-[auto_auto_1fr] split:items-start"
+                        )}
+                    >
                         <OrderCustomerSection
                             form={form}
                             selectedCustomer={selectedCustomer}
@@ -257,9 +262,31 @@ export function OrderForm({ initialData, onSaved }: OrderFormProps) {
                             isReadOnly={isReadOnly}
                         />
 
-                        <OrderSummarySection
+                        <div className="flex min-w-0 flex-col gap-4 split:col-start-1 split:row-span-3 split:row-start-1">
+                            {!isReadOnly && (
+                                <OrderEntrySection
+                                    products={products}
+                                    categories={categories}
+                                    subProducts={subProducts}
+                                    isMassasProductAction={isMassasProduct}
+                                    onAddItemAction={(item) => append(item, { shouldFocus: false })}
+                                    onPendingChangeAction={setHasPendingItem}
+                                />
+                            )}
+                            <OrderItemsSection
+                                form={form}
+                                itemIds={fields.map((field) => field.id)}
+                                products={products}
+                                subProducts={subProducts}
+                                isMassasProductAction={isMassasProduct}
+                                onRemoveItemAction={remove}
+                                isReadOnly={isReadOnly}
+                            />
+                        </div>
+
+                        <OrderObservationsSection form={form} isReadOnly={isReadOnly} />
+                        <OrderTotalsSection
                             form={form}
-                            products={products}
                             addresses={addresses}
                             isLoading={isLoading}
                             isEditingMode={isEditMode}

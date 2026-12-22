@@ -1,4 +1,5 @@
 import type { Config } from "tailwindcss";
+import plugin from "tailwindcss/plugin";
 
 export default {
     darkMode: ["class"],
@@ -92,5 +93,12 @@ export default {
             },
         },
     },
-    plugins: [require("tailwindcss-animate")],
+    plugins: [
+        require("tailwindcss-animate"),
+        plugin(({ addVariant }) => {
+            addVariant("touch", "@media (pointer: coarse)");
+            addVariant("compact", "@container order-form (max-width: 35.99rem)");
+            addVariant("split", "@container order-form (min-width: 56rem)");
+        }),
+    ],
 } satisfies Config;

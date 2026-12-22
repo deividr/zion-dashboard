@@ -27,7 +27,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useFetchClient } from "@/lib/fetch-client";
 import { cn, formatPhone, parseNumber } from "@/lib/utils";
 import { customerEndpoints } from "@/repository/customerRepository";
-import { CalendarIcon, Loader2, MapPin, Phone, Plus, User } from "lucide-react";
+import { CalendarIcon, ChevronDown, Loader2, MapPin, Phone, Plus, User } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { UseFormReturn } from "react-hook-form";
@@ -63,9 +63,13 @@ export function OrderCustomerSection({
     const [customerNotFound, setCustomerNotFound] = useState(false);
     const [hasSearchedFromUrl, setHasSearchedFromUrl] = useState(false);
     const [isAddressFormOpen, setIsAddressFormOpen] = useState(false);
+    const [isCollapsed, setIsCollapsed] = useState(isEditMode);
     const lastSearchedPhone = useRef("");
 
     const customerId = form.watch("customerId");
+    const pickupDate = form.watch("pickupDate");
+    const addressId = form.watch("addressId");
+    const isCompactCollapsed = isCollapsed && !!selectedCustomer;
 
     useEffect(() => {
         if (!customerId) {
@@ -161,11 +165,8 @@ export function OrderCustomerSection({
                 }
 
                 setCustomerNotFound(false);
+                setIsCollapsed(true);
                 if (advanceFocus) focusById(PRODUCT_SEARCH_ID);
-                toast({
-                    variant: "success",
-                    description: "Cliente encontrado!",
-                });
             } else {
                 onSelectedCustomerAction(null);
                 form.setValue("customerId", "");
@@ -235,8 +236,35 @@ export function OrderCustomerSection({
 
     return (
         <Card className="flex-shrink-0">
-            <CardHeaderWithIcon icon={User} title="Identificação do Cliente" />
-            <CardContent className="space-y-4">
+            <CardHeaderWithIcon
+                icon={User}
+                title="Identificação do Cliente"
+                className="compact:px-4"
+                action={
+                    selectedCustomer && (
+                        <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            className="-my-2 hidden touch:h-11 touch:w-11 compact:inline-flex"
+                            aria-expanded={!isCompactCollapsed}
+                            aria-label={isCompactCollapsed ? "Mostrar dados do cliente" : "Recolher dados do cliente"}
+                            onClick={() => setIsCollapsed(!isCollapsed)}
+                        >
+                            <ChevronDown className={cn("transition-transform", !isCompactCollapsed && "rotate-180")} />
+                        </Button>
+                    )
+                }
+            />
+            {isCompactCollapsed && (
+                <CardContent className="hidden compact:block compact:px-4">
+                    <p className="truncate font-semibold">{selectedCustomer.name}</p>
+                    <p className="text-sm text-muted-foreground">
+                        {addressId ? "Entrega" : "Retirada"} · {pickupDate.toLocaleDateString("pt-BR")}
+                    </p>
+                </CardContent>
+            )}
+            <CardContent className={cn("space-y-4 compact:px-4", isCompactCollapsed && "compact:hidden")}>
                 {selectedCustomer && <p className="truncate text-lg font-semibold">{selectedCustomer.name}</p>}
 
                 <div className="grid gap-4 sm:grid-cols-2">
@@ -275,6 +303,7 @@ export function OrderCustomerSection({
                                                 disabled={isEditMode || isReadOnly}
                                                 readOnly={isEditMode || isReadOnly || isSearchingCustomer}
                                                 className={cn(
+                                                    "touch:h-11 touch:px-2 touch:md:text-base",
                                                     isSearchingCustomer && "pr-9",
                                                     (isEditMode || isReadOnly) && "cursor-not-allowed bg-muted"
                                                 )}
@@ -289,11 +318,11 @@ export function OrderCustomerSection({
                                             <Button
                                                 type="button"
                                                 variant="default"
-                                                className="w-full"
+                                                className="w-full touch:h-11"
                                                 onClick={handleCreateNewCustomer}
                                             >
-                                                <Plus className="mr-2 h-4 w-4" />
-                                                Criar Novo Cliente
+                                                <Plus />
+                                                Novo Cliente
                                             </Button>
                                         )}
                                     </div>
@@ -325,7 +354,7 @@ export function OrderCustomerSection({
                                                 variant="outline"
                                                 disabled={isReadOnly}
                                                 className={cn(
-                                                    "w-full justify-start text-left font-normal",
+                                                    "w-full justify-start text-left font-normal touch:h-11",
                                                     !field.value && "text-muted-foreground",
                                                     isReadOnly && "cursor-not-allowed bg-muted"
                                                 )}
@@ -367,7 +396,7 @@ export function OrderCustomerSection({
                                             type="button"
                                             variant="link"
                                             size="sm"
-                                            className="h-auto p-0"
+                                            className="h-auto p-0 touch:h-11"
                                             onClick={() => setIsAddressFormOpen(true)}
                                         >
                                             <Plus className="mr-1 h-3 w-3" />
@@ -379,7 +408,7 @@ export function OrderCustomerSection({
                                     <Button
                                         type="button"
                                         variant="outline"
-                                        className="w-full border-dashed"
+                                        className="w-full border-dashed touch:h-11"
                                         onClick={() => setIsAddressFormOpen(true)}
                                     >
                                         <Plus className="mr-2 h-4 w-4" />
@@ -394,7 +423,7 @@ export function OrderCustomerSection({
                                         disabled={isReadOnly}
                                     >
                                         <FormControl>
-                                            <SelectTrigger>
+                                            <SelectTrigger className="touch:h-11">
                                                 <SelectValue placeholder="Selecione..." />
                                             </SelectTrigger>
                                         </FormControl>
