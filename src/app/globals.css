@@ -34,6 +34,7 @@
         --sidebar-accent-foreground: 240 5.9% 98%;
         --sidebar-border: 220 13% 91%;
         --sidebar-ring: 217.2 91.2% 59.8%;
+        --chart-1: 212 75% 51%;
     }
 
     .dark {
@@ -64,6 +65,7 @@
         --sidebar-accent-foreground: 240 4.8% 95.9%;
         --sidebar-border: 240 3.7% 15.9%;
         --sidebar-ring: 217.2 91.2% 59.8%;
+        --chart-1: 212 84% 57%;
     }
 }
 
@@ -73,5 +75,18 @@
     }
     body {
         @apply bg-background text-foreground;
+    }
+}
+
+@layer components {
+    .report-chart {
+        color: hsl(var(--muted-foreground));
+        --ts-chart-1: hsl(var(--chart-1));
+        --ts-chart-tooltip-background: hsl(var(--popover));
+        --ts-chart-tooltip-color: hsl(var(--popover-foreground));
+        --ts-chart-tooltip-border: 1px solid hsl(var(--border));
+        --ts-chart-tooltip-border-radius: var(--radius);
+        --ts-chart-tooltip-shadow: 0 4px 12px hsl(var(--foreground) / 0.08);
+        --ts-chart-tooltip-font: 0.75rem var(--font-sans), sans-serif;
     }
 }
