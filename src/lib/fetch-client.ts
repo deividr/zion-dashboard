@@ -2,6 +2,8 @@ import { useCallback } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@clerk/nextjs";
 
+export type FetchClient = <T>(url: string, options?: RequestInit) => Promise<T | null>;
+
 export function useFetchClient() {
     const { getToken } = useAuth();
     const { toast } = useToast();

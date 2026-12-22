@@ -187,7 +187,7 @@ export function createReceipt(data: {
         name: string;
         quantity: number;
         unit: string;
-        price: number;
+        total: number;
     }>;
     subtotal: number;
     deliveryFee?: number;
@@ -267,8 +267,8 @@ export function createReceipt(data: {
         const maxName = nameCol - 2;
         const name = item.name.length > maxName ? item.name.substring(0, maxName) + ".." : item.name;
         const qty = formatQuantity(item.quantity, item.unit);
-        const price = formatCurrency(item.price);
-        encoder.line(name.padEnd(nameCol) + qty.padStart(qtyCol) + price.padStart(valueCol));
+        const total = formatCurrency(item.total);
+        encoder.line(name.padEnd(nameCol) + qty.padStart(qtyCol) + total.padStart(valueCol));
     }
 
     encoder.line("-".repeat(width));
@@ -276,7 +276,7 @@ export function createReceipt(data: {
     encoder.line("SUBTOTAL:".padEnd(labelCol) + formatCurrency(data.subtotal).padStart(valueCol));
 
     if (data.deliveryFee && data.deliveryFee > 0) {
-        encoder.line("ENTREGA:".padEnd(labelCol) + formatCurrency(data.deliveryFee).padStart(valueCol));
+        encoder.line("TAXA ENTREGA:".padEnd(labelCol) + formatCurrency(data.deliveryFee).padStart(valueCol));
     }
 
     encoder

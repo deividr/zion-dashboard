@@ -40,16 +40,13 @@ export function OrderSummarySection({
     const cartItems = form.watch("products") || [];
     const selectedAddressId = form.watch("addressId");
 
-    // Calcular subtotal
     const subtotal = cartItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
 
     const selectedAddress = addresses.find((addr) => addr.id === selectedAddressId);
     const deliveryFee = selectedAddress ? calculateDeliveryFee(selectedAddress.distance) : 0;
 
-    // Total
     const total = subtotal + deliveryFee;
 
-    // Atualizar quantidade de um item
     const handleQuantityChange = (index: number, delta: number) => {
         const item = cartItems[index];
         const newQuantity =
@@ -60,7 +57,6 @@ export function OrderSummarySection({
         form.setValue("products", updated, { shouldDirty: true });
     };
 
-    // Remover item
     const handleRemoveItem = (index: number) => {
         const updated = cartItems.filter((_, i) => i !== index);
         form.setValue("products", updated, { shouldDirty: true });
@@ -79,7 +75,6 @@ export function OrderSummarySection({
             />
 
             <CardContent className="flex flex-1 flex-col gap-4 overflow-hidden p-6 pt-0">
-                {/* Lista de Produtos */}
                 <div className="min-h-0 flex-1 overflow-y-auto">
                     {cartItems.length === 0 ? (
                         <div className="py-8 text-center text-muted-foreground">
@@ -161,7 +156,6 @@ export function OrderSummarySection({
                     )}
                 </div>
 
-                {/* Observações */}
                 <FormField
                     control={form.control}
                     name="observations"
@@ -183,7 +177,6 @@ export function OrderSummarySection({
                     )}
                 />
 
-                {/* Totais */}
                 <div className="space-y-2">
                     <div className="flex items-center justify-between text-sm">
                         <span className="text-muted-foreground">Subtotal</span>
@@ -210,7 +203,6 @@ export function OrderSummarySection({
                     </div>
                 </div>
 
-                {/* Botão Finalizar */}
                 {!isReadOnly && (
                     <Button
                         type="submit"

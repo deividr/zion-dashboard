@@ -30,12 +30,6 @@ export const formatCep = (cep: string) => {
     return formatted.replace(/(\d{5})(\d{3})/, "$1-$2");
 };
 
-/**
- * Consulta a API ViaCEP e retorna os dados do endereço para o CEP informado.
- * @param cep string (apenas números)
- * @returns Promise<{ street: string; neighborhood: string; city: string; state: string; }>
- * @throws Error se o CEP não for encontrado ou houver erro na consulta
- */
 export async function fetchCepData(cep: string) {
     const cleanCep = cep.replace(/\D/g, "");
     if (cleanCep.length !== 8) {
@@ -54,13 +48,6 @@ export async function fetchCepData(cep: string) {
     };
 }
 
-/**
- * Calcula a distância entre um endereço e a loja usando Google Routes API (Compute Route Matrix) - Modo Basic (sem tráfego)
- * @param destinationAddress string - Endereço completo de destino
- * @param storeAddress string - Endereço da loja (origem)
- * @returns Promise<number> - Distância em quilômetros
- * @throws Error se não conseguir calcular a distância
- */
 export async function calculateDistanceFromStore(
     destinationAddress: string,
     storeAddress: string = "Avenida Santo Antônio, 2504, Bela Vista, Osasco, SP" // Configure o endereço da sua loja aqui
@@ -117,7 +104,6 @@ export async function calculateDistanceFromStore(
             throw new Error("Distância não disponível para este endereço");
         }
 
-        // Converte metros para quilômetros e arredonda para cima (inteiro)
         const distanceInKm = Math.ceil(element.distanceMeters / 1000);
 
         return distanceInKm;

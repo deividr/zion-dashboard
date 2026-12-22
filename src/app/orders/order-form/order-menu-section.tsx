@@ -32,13 +32,11 @@ export function OrderMenuSection({
     const [quickAddProduct, setQuickAddProduct] = useState<Product | null>(null);
     const [isQuickAddOpen, setIsQuickAddOpen] = useState(false);
 
-    // Ordem específica das categorias para os tabs
     const orderedCategories = useMemo(() => {
         const categoryOrder = ["Massas", "Carnes", "Bebidas", "Diversos"];
         const ordered: Category[] = [];
         const others: Category[] = [];
 
-        // Adicionar categorias na ordem especificada
         categoryOrder.forEach((categoryName) => {
             const category = categories.find((c) => c.name === categoryName);
             if (category) {
@@ -46,7 +44,6 @@ export function OrderMenuSection({
             }
         });
 
-        // Adicionar outras categorias que não estão na lista
         categories.forEach((category) => {
             if (!categoryOrder.includes(category.name || "")) {
                 others.push(category);
@@ -56,16 +53,13 @@ export function OrderMenuSection({
         return [...ordered, ...others].slice(0, 4);
     }, [categories]);
 
-    // Produtos filtrados por busca e categoria
     const filteredProducts = useMemo(() => {
         let filtered = products;
 
-        // Filtrar por busca
         if (search) {
             filtered = filtered.filter((p) => p.name.toLowerCase().includes(search.toLowerCase()));
         }
 
-        // Filtrar por categoria
         if (selectedCategory !== "all") {
             filtered = filtered.filter((p) => p.categoryId === selectedCategory);
         }
@@ -73,7 +67,6 @@ export function OrderMenuSection({
         return filtered;
     }, [products, search, selectedCategory]);
 
-    // Produtos agrupados por categoria
     const productsByCategory = useMemo(() => {
         const grouped = new Map<string, Product[]>();
 
@@ -160,11 +153,9 @@ export function OrderMenuSection({
         </div>
     );
 
-    // Adicionar produto ao carrinho
     const handleAddToCart = (product: Product, quantity: number, selectedSubProducts: string[], price: number) => {
         const currentProducts = form.getValues("products") || [];
 
-        // Adicionar novo produto sempre (permite múltiplas variações do mesmo produto)
         form.setValue(
             "products",
             [
@@ -188,7 +179,6 @@ export function OrderMenuSection({
     return (
         <Card className="flex h-[calc(100vh-200px)] flex-col overflow-hidden">
             <CardContent className="flex h-full flex-col gap-4 overflow-hidden p-6">
-                {/* Search */}
                 <div className="relative flex-shrink-0">
                     <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                     <Input
@@ -209,7 +199,6 @@ export function OrderMenuSection({
                     ↑ ↓ escolhe · Enter adiciona · Esc limpa a busca
                 </p>
 
-                {/* Category Tabs */}
                 <Tabs
                     value={selectedCategory}
                     onValueChange={setSelectedCategory}
@@ -227,7 +216,6 @@ export function OrderMenuSection({
                     <TabsContent value={selectedCategory} className="mt-4 min-h-0 flex-1 overflow-y-auto pr-3">
                         <div className="space-y-4">
                             {selectedCategory === "all" ? (
-                                // Mostrar produtos agrupados por categoria
                                 productsByCategory.map(([categoryName, categoryProducts]) => (
                                     <div key={categoryName} className="space-y-3">
                                         <h3 className="sticky top-0 z-10 rounded-md bg-background px-3 py-2 text-lg font-semibold">
@@ -237,7 +225,6 @@ export function OrderMenuSection({
                                     </div>
                                 ))
                             ) : (
-                                // Mostrar produtos da categoria selecionada
                                 <div className="space-y-3">{filteredProducts.map(renderProduct)}</div>
                             )}
                         </div>

@@ -11,7 +11,7 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
     SidebarSeparator,
-} from "@/components/ui/sidebar";
+} from "@/components/ui";
 import { Home, ShoppingCart, ChefHat, Users, Printer } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { NavUser } from "./nav-user";

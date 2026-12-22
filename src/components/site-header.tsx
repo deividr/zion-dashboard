@@ -1,7 +1,6 @@
 "use client";
 
-import { Separator } from "@/components/ui/separator";
-import { SidebarTrigger } from "@/components/ui/sidebar";
+import { Separator, SidebarTrigger } from "@/components/ui";
 import { useHeaderStore } from "@/stores/header-store";
 import { PrintQueueIndicator } from "./printer/print-queue-indicator";
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbSeparator } from "./ui/breadcrumb";

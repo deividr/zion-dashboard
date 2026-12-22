@@ -1,8 +1,8 @@
 "use client";
 
+import { Button } from "@/components/ui";
 import { useState } from "react";
 import { Printer } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { Order } from "@/domains";
 import { useToast } from "@/hooks/use-toast";
 import { useFetchClient } from "@/lib/fetch-client";

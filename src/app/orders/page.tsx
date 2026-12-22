@@ -1,10 +1,9 @@
 "use client";
 
+import { Button, Input } from "@/components/ui";
 import Calendar23 from "@/components/calendar-23";
 import { DataTable } from "@/components/data-table";
 import { FullPagination } from "@/components/full-pagination";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Order } from "@/domains/order";
 import { useFetchClient } from "@/lib/fetch-client";
 import { useHeaderStore } from "@/stores/header-store";
@@ -13,6 +12,7 @@ import { Plus, Search } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { columns } from "./columns";
+import { orderEndpoints } from "@/repository/orderRepository";
 import { DateRange } from "react-day-picker";
 
 export default function Orders() {
@@ -77,7 +77,15 @@ export default function Orders() {
                 orders: Order[];
                 pagination: { total: number };
             }>(
-                `${process.env.NEXT_PUBLIC_HOST_API}/orders?pickupDateStart=${pickupStart?.toISOString()}&pickupDateEnd=${pickupEnd?.toISOString()}&limit=10&page=${page}&search=${search}`
+                orderEndpoints.list(
+                    new URLSearchParams({
+                        pickupDateStart: pickupStart.toISOString(),
+                        pickupDateEnd: pickupEnd.toISOString(),
+                        limit: "10",
+                        page: page.toString(),
+                        search,
+                    }).toString()
+                )
             );
             setOrders(data?.orders || []);
             setTotalPage(data?.pagination.total || 0);

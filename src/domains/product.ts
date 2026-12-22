@@ -9,7 +9,7 @@ export const UnityType = {
 export const productSchema = z.object({
     id: z.string().uuid().optional(),
     value: z.number().int().min(1, { message: "Valor deve ser maior que 0" }),
-    name: z.string().min(4, { message: "Nome deve ter no mínimo 5 caracteres" }),
+    name: z.string().min(4, { message: "Nome deve ter no mínimo 4 caracteres" }),
     unityType: z.enum(Object.keys(UnityType) as [string, string], {
         message: "Tipo de unidade inválido",
     }),

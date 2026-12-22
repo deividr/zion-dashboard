@@ -35,7 +35,7 @@ export function PrintQueueCard() {
                             {log.map((entry, index) => (
                                 <li key={index} className="flex items-start gap-2">
                                     {entry.success ? (
-                                        <CircleCheck className="mt-0.5 h-4 w-4 shrink-0 text-green-600" />
+                                        <CircleCheck className="mt-0.5 h-4 w-4 shrink-0 text-success" />
                                     ) : (
                                         <CircleAlert className="mt-0.5 h-4 w-4 shrink-0 text-destructive" />
                                     )}
@@ -74,8 +74,8 @@ function QueueStatus({ state }: { state: PrintQueueState }) {
             );
         case "active":
             return (
-                <p className="flex items-center gap-2 font-medium text-green-600">
-                    <span className="h-3 w-3 animate-pulse rounded-full bg-green-600" />
+                <p className="flex items-center gap-2 font-medium text-success">
+                    <span className="h-3 w-3 animate-pulse rounded-full bg-success" />
                     Imprimindo a fila, aguardando pedidos
                 </p>
             );

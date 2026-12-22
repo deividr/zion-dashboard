@@ -1,11 +1,27 @@
 "use client";
 
 import { ConfirmDialog } from "@/components/dialogs/confirm-dialog";
-import { Avatar, AvatarFallback, AvatarImage, Card, CardContent, CardFooter } from "@/components/ui";
-import { Button } from "@/components/ui/button";
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+    Avatar,
+    AvatarFallback,
+    AvatarImage,
+    Button,
+    Card,
+    CardContent,
+    CardFooter,
+    Form,
+    FormControl,
+    FormField,
+    FormItem,
+    FormLabel,
+    FormMessage,
+    Input,
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from "@/components/ui";
 import { CardHeaderWithIcon } from "@/components/card-header-with-icon";
 import { Category } from "@/domains";
 import { Product, productSchema, UnityType } from "@/domains/product";
@@ -20,13 +36,11 @@ import { ArrowLeft, Loader2, Pencil, Plus, Trash2, Package, DollarSign, Ruler, T
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState, useRef } from "react";
 import { useForm } from "react-hook-form";
-import { useAuth } from "@clerk/nextjs";
 import { compressImage, isValidImageFile, isValidFileSize } from "@/lib/image-compression";
 import { uploadImageToBucket } from "@/lib/pre-signed-upload";
 
 export default function ProductDetail() {
     const { fetch } = useFetchClient();
-    const { getToken } = useAuth();
     const router = useRouter();
     const { id } = useParams();
     const [product, setProduct] = useState<Product | null>(null);
@@ -150,7 +164,6 @@ export default function ProductDetail() {
         const file = event.target.files?.[0];
         if (!file) return;
 
-        // Validar tipo de arquivo
         if (!isValidImageFile(file)) {
             toast({
                 variant: "destructive",
@@ -159,7 +172,6 @@ export default function ProductDetail() {
             return;
         }
 
-        // Validar tamanho antes da compressão (máximo 10MB)
         if (!isValidFileSize(file, 10)) {
             toast({
                 variant: "destructive",
@@ -168,11 +180,9 @@ export default function ProductDetail() {
             return;
         }
 
-        // Criar preview local imediatamente
         const localPreviewUrl = URL.createObjectURL(file);
         setPreviewImageUrl(localPreviewUrl);
 
-        // Iniciar processo de upload (o preview será limpo dentro do handleImageUpload)
         await handleImageUpload(file, localPreviewUrl);
     };
 
@@ -192,18 +202,14 @@ export default function ProductDetail() {
         setUploadingImage(true);
 
         try {
-            // 1. Comprimir imagem
             const compressedFile = await compressImage(file);
 
-            // 2. Fazer upload para o bucket
-            const publicUrl = await uploadImageToBucket(compressedFile, async () => await getToken());
+            const publicUrl = await uploadImageToBucket(compressedFile, fetch);
 
-            // 3. Atualizar estado do produto e formulário
             const updatedProduct = { ...product, imageUrl: publicUrl };
             setProduct(updatedProduct);
             form.setValue("imageUrl", publicUrl, { shouldDirty: true });
 
-            // 4. Limpar preview local após sucesso
             if (previewUrl) {
                 URL.revokeObjectURL(previewUrl);
             }
@@ -219,10 +225,8 @@ export default function ProductDetail() {
                 variant: "destructive",
                 description: error instanceof Error ? error.message : "Erro ao fazer upload da imagem",
             });
-            // Manter preview em caso de erro para tentar novamente
         } finally {
             setUploadingImage(false);
-            // Limpar o input para permitir selecionar o mesmo arquivo novamente
             if (fileInputRef.current) {
                 fileInputRef.current.value = "";
             }
@@ -234,13 +238,11 @@ export default function ProductDetail() {
             return;
         }
 
-        // Limpar preview se houver
         if (previewImageUrl) {
             URL.revokeObjectURL(previewImageUrl);
             setPreviewImageUrl(null);
         }
 
-        // Atualizar estado do produto e formulário
         const updatedProduct = { ...product, imageUrl: undefined };
         setProduct(updatedProduct);
         form.setValue("imageUrl", undefined, { shouldDirty: true });

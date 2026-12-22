@@ -1,15 +1,12 @@
 "use client";
 
+import { Button, Card, CardTitle, Input, Label } from "@/components/ui";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { Button } from "@/components/ui/button";
-import { Card, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Label } from "@/components/ui/label";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { OrderSubproduct } from "@/domains";
 import { Product } from "@/domains/product";
 import { formatCurrency, parseNumber } from "@/lib/utils";
-import { Input } from "@/components/ui/input";
 import { Minus, Plus, Pencil, ImageIcon } from "lucide-react";
 import Image from "next/image";
 import * as React from "react";
@@ -47,7 +44,6 @@ export function ProductCard({
     const [selectedSubProducts, setSelectedSubProducts] = React.useState<Set<string>>(new Set());
     const [accordionValue, setAccordionValue] = React.useState<string>("");
 
-    // Resetar quando o produto mudar
     React.useEffect(() => {
         setQuantity(INITIAL_QUANTITY);
         setPrice(product.value);
@@ -92,9 +88,7 @@ export function ProductCard({
     return (
         <Card className="w-full overflow-hidden">
             <div className="flex gap-4 p-4">
-                {/* Conteúdo à esquerda */}
                 <div className="flex min-w-0 flex-1 gap-3">
-                    {/* Imagem à esquerda */}
                     <div className="relative h-24 w-24 flex-shrink-0">
                         {imageUrl && imageUrl.trim() !== "" ? (
                             <Image
@@ -111,7 +105,6 @@ export function ProductCard({
                             </div>
                         )}
                     </div>
-                    {/* Nome e Preço */}
                     <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0 flex-1">
                             <CardTitle className="truncate text-base font-semibold">{product.name}</CardTitle>
@@ -139,9 +132,7 @@ export function ProductCard({
                     </div>
                 </div>
 
-                {/* Conteúdo à direita */}
                 <div className="flex min-w-0 flex-1 flex-col gap-3">
-                    {/* Controles de Quantidade */}
                     <div className="flex flex-col items-end gap-4">
                         <div className="flex items-center gap-2">
                             <Button
@@ -168,7 +159,6 @@ export function ProductCard({
                             </Button>
                         </div>
 
-                        {/* ToggleGroup para KG/LT */}
                         {(product.unityType === "KG" || product.unityType === "LT") && (
                             <ToggleGroup
                                 type="single"
@@ -190,7 +180,6 @@ export function ProductCard({
                         )}
                     </div>
 
-                    {/* Adicionais */}
                     {subProducts && subProducts.length > 0 && (
                         <Accordion
                             type="single"
@@ -225,15 +214,12 @@ export function ProductCard({
                         </Accordion>
                     )}
 
-                    {/* Botão Adicionar */}
                     <Button
                         type="button"
                         className="mt-auto w-full"
                         onClick={() => {
-                            // Adicionar ao carrinho
                             onAddToCart?.(product, quantity, Array.from(selectedSubProducts), price);
 
-                            // Resetar configurações para o estado original
                             setQuantity(INITIAL_QUANTITY);
                             setPrice(product.value);
                             setSelectedSubProducts(new Set());

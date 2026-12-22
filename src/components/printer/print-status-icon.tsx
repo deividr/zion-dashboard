@@ -5,9 +5,9 @@ import { Printer } from "lucide-react";
 import { PRINT_STATUS_LABELS } from "./print-status-badge";
 
 const COLORS: Record<NonNullable<Order["printStatus"]>, string> = {
-    pending: "text-amber-500",
-    printing: "text-amber-500 animate-pulse",
-    printed: "text-green-600",
+    pending: "text-warning",
+    printing: "text-warning animate-pulse",
+    printed: "text-success",
     failed: "text-destructive",
 };
 

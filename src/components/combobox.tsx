@@ -1,10 +1,19 @@
 "use client";
 
+import {
+    Button,
+    Command,
+    CommandEmpty,
+    CommandGroup,
+    CommandInput,
+    CommandItem,
+    CommandList,
+    Popover,
+    PopoverContent,
+    PopoverTrigger,
+} from "@/components/ui";
 import * as React from "react";
 
-import { Button } from "@/components/ui/button";
-import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 import { Check, ChevronsUpDown } from "lucide-react";
 
@@ -49,7 +58,6 @@ export function Combobox({
             const isSelected = value === selectedOption.value;
             const newValue = isSelected ? "" : selectedOption.value;
 
-            // Usar startTransition para marcar a atualização como não urgente
             React.startTransition(() => {
                 setOpen(false);
 

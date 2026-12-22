@@ -17,8 +17,8 @@ import { ReactNode, useRef } from "react";
 type NoticeTone = "success" | "warning" | "error";
 
 const TONES: Record<NoticeTone, { icon: LucideIcon; className: string }> = {
-    success: { icon: CircleCheck, className: "text-green-600" },
-    warning: { icon: CircleAlert, className: "text-amber-500" },
+    success: { icon: CircleCheck, className: "text-success" },
+    warning: { icon: CircleAlert, className: "text-warning" },
     error: { icon: CircleX, className: "text-destructive" },
 };
 

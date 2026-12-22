@@ -1,6 +1,6 @@
 "use client";
 
-import { Address, Category, Customer, Order, Product } from "@/domains";
+import { Address, Category, Customer, isCategory, Order, Product } from "@/domains";
 import { useToast } from "@/hooks/use-toast";
 import { useFetchClient } from "@/lib/fetch-client";
 import { calculateDeliveryFee } from "@/lib/delivery-fee";
@@ -96,7 +96,7 @@ export function OrderForm({ initialData, onSaved }: OrderFormProps) {
     useEffect(() => {
         const loadProducts = async () => {
             try {
-                const productsData = await fetch<{ products: Product[] }>(productEndpoints.list(1, ""));
+                const productsData = await fetch<{ products: Product[] }>(productEndpoints.listAll());
                 setProducts(productsData?.products || []);
             } catch (error) {
                 console.error("Erro ao carregar produtos:", error);
@@ -110,7 +110,6 @@ export function OrderForm({ initialData, onSaved }: OrderFormProps) {
         loadProducts();
     }, [fetch, toast]);
 
-    // Atualizar isVariablePrice nos produtos do pedido ao carregar catálogo (modo edição)
     useEffect(() => {
         if (!initialData?.products || products.length === 0) return;
 
@@ -148,7 +147,7 @@ export function OrderForm({ initialData, onSaved }: OrderFormProps) {
     }, [isReadOnly]);
 
     const subProducts = useMemo(() => {
-        const molhos = categories?.find((c) => c.name === "Molhos" || c.name === "Molho");
+        const molhos = categories?.find((c) => isCategory(c, "sauces"));
         return products
             .filter((p) => p.categoryId === molhos?.id)
             .map((p) => ({ productId: p.id as string, name: p.name }));
@@ -156,7 +155,7 @@ export function OrderForm({ initialData, onSaved }: OrderFormProps) {
 
     const isMassasProduct = useCallback(
         (product: Product) => {
-            const massasCategory = categories?.find((c) => c.name === "Massas" || c.name === "Massa");
+            const massasCategory = categories?.find((c) => isCategory(c, "pastas"));
             return product.categoryId === massasCategory?.id;
         },
         [categories]
@@ -225,8 +224,8 @@ export function OrderForm({ initialData, onSaved }: OrderFormProps) {
         <Form {...form}>
             <form ref={formRef} onSubmit={form.handleSubmit(onSubmit)}>
                 {isReadOnly && (
-                    <div className="mb-4 flex items-center gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-amber-800">
-                        <AlertTriangle className="h-5 w-5 flex-shrink-0" />
+                    <div className="mb-4 flex items-center gap-3 rounded-xl border border-warning/40 bg-warning/10 p-4">
+                        <AlertTriangle className="h-5 w-5 flex-shrink-0 text-warning" />
                         <p className="text-sm font-medium">Este pedido já foi entregue e não pode ser editado.</p>
                     </div>
                 )}

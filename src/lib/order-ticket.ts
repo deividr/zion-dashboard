@@ -14,7 +14,7 @@ export interface OrderTicketData {
         name: string;
         quantity: number;
         unit: string;
-        price: number;
+        total: number;
     }>;
     subtotal: number;
     deliveryFee?: number;
@@ -30,9 +30,8 @@ export interface MeatTicketData {
     items: Array<{ name: string; quantity: number; unit: string }>;
 }
 
-/** Converte um pedido no formato que o cupom ESC/POS espera. */
 export function orderToTicketData(order: Order): OrderTicketData {
-    const subtotal = order.products.reduce((acc, p) => acc + p.price, 0);
+    const subtotal = order.products.reduce((acc, p) => acc + lineTotal(p.unityType, p.price, p.quantity), 0);
     const deliveryFee = order.address ? calculateDeliveryFee(order.address.distance) : undefined;
 
     return {
@@ -45,7 +44,7 @@ export function orderToTicketData(order: Order): OrderTicketData {
         items: order.products.map((p) => ({
             name: p.name,
             ...ticketQuantity(p.unityType, p.quantity),
-            price: p.price,
+            total: lineTotal(p.unityType, p.price, p.quantity),
         })),
         subtotal,
         deliveryFee,
@@ -72,6 +71,10 @@ export function orderToMeatTicketData(order: Order, meatProductIds: Set<string>)
 function formatPickupDate(date: Date): string {
     const weekday = format(date, "EEEE", { locale: ptBR }).slice(0, 3);
     return `${format(date, "dd/MM/yyyy")} (${weekday})`.toUpperCase();
+}
+
+function lineTotal(unityType: string, unitPrice: number, quantity: number): number {
+    return unityType === "UN" ? unitPrice * quantity : Math.round((unitPrice * quantity) / 1000);
 }
 
 function ticketQuantity(unityType: string, quantity: number): { quantity: number; unit: string } {

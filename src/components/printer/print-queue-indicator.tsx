@@ -7,7 +7,7 @@ import { type PrintQueueState, usePrintQueueStore } from "@/stores/print-queue-s
 
 const INDICATOR: Record<Exclude<PrintQueueState, "disabled">, { label: string; dot: string }> = {
     starting: { label: "Iniciando impressão", dot: "bg-muted-foreground" },
-    active: { label: "Impressão ativa", dot: "bg-green-600 animate-pulse" },
+    active: { label: "Impressão ativa", dot: "bg-success animate-pulse" },
     "other-tab": { label: "Imprimindo em outra aba", dot: "bg-muted-foreground" },
     offline: { label: "Impressão sem conexão", dot: "bg-destructive" },
     "signed-out": { label: "Impressão parada: sessão expirada", dot: "bg-destructive" },

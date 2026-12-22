@@ -1,13 +1,14 @@
 "use client";
 
+import { Button } from "@/components/ui";
 import { ConfirmDialog } from "@/components/dialogs/confirm-dialog";
-import { Button } from "@/components/ui/button";
 import { Address, Customer } from "@/domains";
 import { useToast } from "@/hooks/use-toast";
 import { MapPin, Pencil, Trash2, Plus } from "lucide-react";
 import { useState, useEffect } from "react";
 import { AddressForm } from "@/components/address-form";
 import { useFetchClient } from "@/lib/fetch-client";
+import { customerEndpoints } from "@/repository/customerRepository";
 
 interface AddressSectionProps {
     initialAddresses: Address[];
@@ -27,18 +28,6 @@ export function AddressSection({ initialAddresses, customer }: AddressSectionPro
     useEffect(() => {
         setAddresses(initialAddresses ?? []);
     }, [initialAddresses]);
-
-    // Escuta o evento personalizado para adicionar endereço
-    useEffect(() => {
-        const handleAddAddress = () => {
-            setEditingAddressIndex(null);
-            setCurrentAddress(undefined);
-            setShowAddressForm(true);
-        };
-
-        window.addEventListener("addAddress", handleAddAddress);
-        return () => window.removeEventListener("addAddress", handleAddAddress);
-    }, []);
 
     const handleAddAddress = () => {
         setEditingAddressIndex(null);
@@ -63,17 +52,13 @@ export function AddressSection({ initialAddresses, customer }: AddressSectionPro
         let newAddresses = [...addresses];
         newAddresses.splice(addressToDelete, 1);
 
-        if (addresses[addressToDelete].id) {
-            await fetch(
-                `${process.env.NEXT_PUBLIC_HOST_API}/customers/${customer.id}/addresses/${addresses[addressToDelete].id}`,
-                {
-                    method: "DELETE",
-                }
-            );
+        const addressId = addresses[addressToDelete].id;
+        if (customer.id && addressId) {
+            await fetch(customerEndpoints.address(customer.id, addressId), {
+                method: "DELETE",
+            });
 
-            const result = await fetch<{ addresses: Address[] }>(
-                `${process.env.NEXT_PUBLIC_HOST_API}/customers/${customer.id}`
-            );
+            const result = await fetch<{ addresses: Address[] }>(customerEndpoints.get(customer.id));
             newAddresses = result?.addresses ?? [];
 
             toast({
@@ -112,7 +97,6 @@ export function AddressSection({ initialAddresses, customer }: AddressSectionPro
 
     return (
         <div className="space-y-4">
-            {/* Lista de Endereços */}
             {!addresses?.length ? (
                 <div className="rounded-lg border-2 border-dashed py-12 text-center">
                     <MapPin className="mx-auto mb-4 h-12 w-12 text-muted-foreground" />
@@ -185,7 +169,6 @@ export function AddressSection({ initialAddresses, customer }: AddressSectionPro
                         </div>
                     ))}
 
-                    {/* Botão para adicionar mais endereços */}
                     <div className="pt-2">
                         <Button onClick={handleAddAddress} variant="outline" className="w-full">
                             <Plus className="mr-2 h-4 w-4" />

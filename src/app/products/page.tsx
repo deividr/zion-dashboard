@@ -1,8 +1,7 @@
 "use client";
 
+import { Button, Input } from "@/components/ui";
 import { FullPagination } from "@/components/full-pagination";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Category, Product } from "@/domains";
 import { useFetchClient } from "@/lib/fetch-client";
 import { productEndpoints } from "@/repository/productRepository";
@@ -45,7 +44,7 @@ export default function Products() {
         const fetchProducts = async () => {
             const dataProducts = await fetch<{
                 products: Product[];
-            }>(productEndpoints.list(1, ""));
+            }>(productEndpoints.listAll());
             setAllProducts(dataProducts?.products || []);
             setLoading(false);
         };

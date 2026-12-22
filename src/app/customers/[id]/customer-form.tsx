@@ -2,10 +2,22 @@
 
 import { ConfirmDialog } from "@/components/dialogs/confirm-dialog";
 import { CardHeaderWithIcon } from "@/components/card-header-with-icon";
-import { Avatar, AvatarFallback, AvatarImage, Card, CardContent, CardFooter } from "@/components/ui";
-import { Button } from "@/components/ui/button";
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
+import {
+    Avatar,
+    AvatarFallback,
+    AvatarImage,
+    Button,
+    Card,
+    CardContent,
+    CardFooter,
+    Form,
+    FormControl,
+    FormField,
+    FormItem,
+    FormLabel,
+    FormMessage,
+    Input,
+} from "@/components/ui";
 import { Customer, customerSchema } from "@/domains";
 import { useToast } from "@/hooks/use-toast";
 import { useFetchClient } from "@/lib/fetch-client";
@@ -112,9 +124,7 @@ export function CustomerForm({ customer, children, returnToOrder = false, phoneF
             phone2: values.phone2,
         };
 
-        const url = customer?.id
-            ? `${process.env.NEXT_PUBLIC_HOST_API}/customers/${customer.id}`
-            : `${process.env.NEXT_PUBLIC_HOST_API}/customers`;
+        const url = customer?.id ? customerEndpoints.update(customer.id) : customerEndpoints.create();
 
         const method = customer?.id ? "PUT" : "POST";
 
@@ -136,9 +146,10 @@ export function CustomerForm({ customer, children, returnToOrder = false, phoneF
     };
 
     const handleDelete = async () => {
+        if (!customer.id) return;
         setLoading(true);
 
-        await fetch(`${process.env.NEXT_PUBLIC_HOST_API}/customers/${customer.id}`, {
+        await fetch(customerEndpoints.delete(customer.id), {
             method: "DELETE",
         });
 
@@ -232,7 +243,6 @@ export function CustomerForm({ customer, children, returnToOrder = false, phoneF
                                                         onChange={(e) => {
                                                             const rawValue = parseNumber(e.target.value);
                                                             field.onChange(rawValue);
-                                                            // Limpa erro ao digitar
                                                             if (formCustomer.formState.errors.phone) {
                                                                 formCustomer.clearErrors("phone");
                                                             }

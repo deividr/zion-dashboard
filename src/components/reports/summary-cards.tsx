@@ -79,10 +79,13 @@ export function SummaryCards({ summary, previous }: { summary: SalesSummary; pre
                 label="Entregas"
                 value={summary.orders > 0 ? percent(deliveryShare) : "—"}
                 footer={
-                    <span className="text-xs text-muted-foreground">
-                        {summary.deliveries.toLocaleString("pt-BR")} entregas ·{" "}
-                        {summary.pickups.toLocaleString("pt-BR")} retiradas
-                    </span>
+                    <>
+                        <span className="text-xs text-muted-foreground">
+                            {summary.deliveries.toLocaleString("pt-BR")} entregas ·{" "}
+                            {summary.pickups.toLocaleString("pt-BR")} retiradas
+                        </span>
+                        <Comparison current={summary.deliveries} previous={previous.deliveries} />
+                    </>
                 }
             />
         </div>

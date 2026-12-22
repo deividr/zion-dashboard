@@ -10,10 +10,11 @@ import { useParams, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { AddressSection } from "./address-section";
 import { CustomerForm } from "./customer-form";
+import { customerEndpoints } from "@/repository/customerRepository";
 
 export default function CustomerEdit() {
     const { fetch } = useFetchClient();
-    const { id } = useParams();
+    const { id } = useParams<{ id: string }>();
     const searchParams = useSearchParams();
     const phoneFromQuery = searchParams.get("phone") || "";
     const returnToOrder = searchParams.get("returnToOrder") === "true";
@@ -36,7 +37,7 @@ export default function CustomerEdit() {
             const result = await fetch<{
                 customer: Customer;
                 addresses: Address[];
-            }>(`${process.env.NEXT_PUBLIC_HOST_API}/customers/${id}`);
+            }>(customerEndpoints.get(id));
             setCustomer(result?.customer ?? null);
             setAddresses(result?.addresses ?? []);
         };

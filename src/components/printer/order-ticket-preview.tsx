@@ -1,4 +1,4 @@
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui";
 import type { OrderTicketData } from "@/lib/order-ticket";
 import { formatQuantity } from "@/lib/esc-pos";
 
@@ -56,7 +56,7 @@ export function OrderTicketPreview({ data }: OrderTicketPreviewProps) {
                         <div key={index} className="grid grid-cols-12 gap-1">
                             <span className="col-span-6 truncate">{item.name}</span>
                             <span className="col-span-2 text-right">{formatQuantity(item.quantity, item.unit)}</span>
-                            <span className="col-span-4 text-right">{formatCurrency(item.price)}</span>
+                            <span className="col-span-4 text-right">{formatCurrency(item.total)}</span>
                         </div>
                     ))}
                 </div>
@@ -68,7 +68,7 @@ export function OrderTicketPreview({ data }: OrderTicketPreviewProps) {
                     </div>
                     {data.deliveryFee !== undefined && data.deliveryFee > 0 && (
                         <div className="flex justify-between">
-                            <span>Entrega:</span>
+                            <span>Taxa entrega:</span>
                             <span>{formatCurrency(data.deliveryFee)}</span>
                         </div>
                     )}

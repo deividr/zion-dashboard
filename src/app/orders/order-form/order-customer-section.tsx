@@ -67,14 +67,12 @@ export function OrderCustomerSection({
 
     const customerId = form.watch("customerId");
 
-    // Carregar endereços do cliente quando selecionado
     useEffect(() => {
         if (!customerId) {
             onAddressesAction([]);
             return;
         }
 
-        // Se já temos o cliente selecionado com o mesmo ID, só carrega os endereços
         if (selectedCustomer?.id === customerId) {
             const loadAddresses = async () => {
                 try {
@@ -90,7 +88,6 @@ export function OrderCustomerSection({
             return;
         }
 
-        // Se não temos o cliente selecionado ou é um ID diferente, carrega tudo
         const loadCustomerData = async () => {
             try {
                 const data = await fetch<{ customer: Customer; addresses: Address[] }>(
@@ -98,7 +95,6 @@ export function OrderCustomerSection({
                 );
                 onAddressesAction(data?.addresses || []);
 
-                // Só atualiza selectedCustomer se ainda não estiver definido
                 if (!selectedCustomer) {
                     onSelectedCustomerAction(data?.customer || null);
                 }
@@ -110,7 +106,6 @@ export function OrderCustomerSection({
         loadCustomerData();
     }, [customerId, fetch, form, selectedCustomer, onAddressesAction, onSelectedCustomerAction]);
 
-    // Inicializar telefone quando o customer selecionado mudar
     useEffect(() => {
         if (selectedCustomer?.phone) {
             setCustomerPhone(selectedCustomer.phone);
@@ -118,7 +113,6 @@ export function OrderCustomerSection({
         }
     }, [selectedCustomer]);
 
-    // Função para limpar cliente selecionado (em novos pedidos)
     const handleClearCustomer = () => {
         if (!isEditMode) {
             lastSearchedPhone.current = "";
@@ -131,7 +125,6 @@ export function OrderCustomerSection({
         }
     };
 
-    // Função para buscar cliente por telefone
     const handleSearchCustomerByPhone = async (phone: string, { advanceFocus = false } = {}) => {
         const cleanPhone = parseNumber(phone);
         lastSearchedPhone.current = cleanPhone;
@@ -156,16 +149,13 @@ export function OrderCustomerSection({
                 form.setValue("customerId", customer.id || "");
                 form.clearErrors("customerId");
 
-                // Depois atualiza o selectedCustomer
                 onSelectedCustomerAction(customer);
 
-                // Carregar endereços do cliente encontrado
                 const customerData = await fetch<{ customer: Customer; addresses: Address[] }>(
                     customerEndpoints.get(customer.id || "")
                 );
                 onAddressesAction(customerData?.addresses || []);
 
-                // Garantir que addressId está vazio (não é entrega por padrão)
                 if (!isEditMode) {
                     form.setValue("addressId", "");
                 }
@@ -225,21 +215,17 @@ export function OrderCustomerSection({
         handleSearchCustomerByPhone(cleanPhone, options);
     };
 
-    // Função para criar novo cliente
     const handleCreateNewCustomer = () => {
         const cleanPhone = parseNumber(customerPhone);
         router.push(`/customers/new?phone=${cleanPhone}&returnToOrder=true`);
     };
 
-    // Buscar cliente automaticamente quando voltar da criação com telefone na URL
     useEffect(() => {
         if (phoneFromUrl && !isEditMode && !hasSearchedFromUrl && !selectedCustomer) {
             const cleanPhone = parseNumber(phoneFromUrl);
             setCustomerPhone(cleanPhone);
             setHasSearchedFromUrl(true);
-            // Buscar cliente automaticamente
             handleSearchCustomerByPhone(cleanPhone, { advanceFocus: true });
-            // Limpar o query parameter da URL após um pequeno delay
             setTimeout(() => {
                 router.replace("/orders/new", { scroll: false });
             }, 500);

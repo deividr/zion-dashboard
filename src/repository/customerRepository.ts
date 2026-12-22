@@ -9,4 +9,6 @@ export const customerEndpoints = {
     create: () => `${API_URL}/customers`,
     update: (id: string) => `${API_URL}/customers/${id}`,
     delete: (id: string) => `${API_URL}/customers/${id}`,
+    addresses: (customerId: string) => `${API_URL}/customers/${customerId}/addresses`,
+    address: (customerId: string, addressId: string) => `${API_URL}/customers/${customerId}/addresses/${addressId}`,
 };

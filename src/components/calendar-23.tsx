@@ -1,8 +1,6 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
-import { Calendar } from "@/components/ui/calendar";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Button, Calendar, Popover, PopoverContent, PopoverTrigger } from "@/components/ui";
 import { ChevronDownIcon } from "lucide-react";
 import * as React from "react";
 import { type DateRange } from "react-day-picker";

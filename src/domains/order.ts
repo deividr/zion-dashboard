@@ -25,27 +25,17 @@ export const orderProductsSchema = z.object({
 
 export type OrderProducts = z.infer<typeof orderProductsSchema>;
 
+const dateSchema = z
+    .string()
+    .or(z.date())
+    .transform((val) => (typeof val === "string" ? new Date(val) : val));
+
 export const orderSchema = z.object({
     id: z.string().uuid().optional(),
     number: z.number().int(),
-    pickupDate: z
-        .string()
-        .or(z.date())
-        .transform((val) => {
-            return typeof val === "string" ? new Date(val) : val;
-        }),
-    createdAt: z
-        .string()
-        .or(z.date())
-        .transform((val) => {
-            return typeof val === "string" ? new Date(val) : val;
-        }),
-    updatedAt: z
-        .string()
-        .or(z.date())
-        .transform((val) => {
-            return typeof val === "string" ? new Date(val) : val;
-        }),
+    pickupDate: dateSchema,
+    createdAt: dateSchema,
+    updatedAt: dateSchema,
     printStatus: z.enum(["pending", "printing", "printed", "failed"]).optional(),
     address: addressSchema.optional(),
     customer: customerSchema.optional(),

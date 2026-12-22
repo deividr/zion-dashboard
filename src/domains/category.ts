@@ -7,3 +7,16 @@ export const categorySchema = z.object({
 });
 
 export type Category = z.infer<typeof categorySchema>;
+
+const CATEGORY_NAMES = {
+    sauces: ["molho", "molhos"],
+    pastas: ["massa", "massas"],
+    meats: ["carne", "carnes"],
+} as const;
+
+export type KnownCategory = keyof typeof CATEGORY_NAMES;
+
+export function isCategory(category: Pick<Category, "name">, known: KnownCategory): boolean {
+    const name = category.name.trim().toLowerCase();
+    return CATEGORY_NAMES[known].some((knownName) => knownName === name);
+}

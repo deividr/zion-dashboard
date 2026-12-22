@@ -40,6 +40,8 @@ export default {
                     DEFAULT: "hsl(var(--destructive))",
                     foreground: "hsl(var(--destructive-foreground))",
                 },
+                success: "hsl(var(--success) / <alpha-value>)",
+                warning: "hsl(var(--warning) / <alpha-value>)",
                 border: "hsl(var(--border))",
                 input: "hsl(var(--input))",
                 ring: "hsl(var(--ring))",

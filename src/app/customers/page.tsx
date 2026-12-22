@@ -1,9 +1,8 @@
 "use client";
 
+import { Button, Input } from "@/components/ui";
 import { DataTable } from "@/components/data-table";
 import { FullPagination } from "@/components/full-pagination";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Customer } from "@/domains/customer";
 import { useFetchClient } from "@/lib/fetch-client";
 import { useHeaderStore } from "@/stores/header-store";
