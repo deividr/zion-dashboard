@@ -12,7 +12,7 @@ import {
 } from "@/components/ui";
 import { cn } from "@/lib/utils";
 import { CircleAlert, CircleCheck, CircleX, LucideIcon } from "lucide-react";
-import { ReactNode } from "react";
+import { ReactNode, useRef } from "react";
 
 type NoticeTone = "success" | "warning" | "error";
 
@@ -29,6 +29,7 @@ interface NoticeDialogProps {
     tone?: NoticeTone;
     confirmLabel?: string;
     onConfirmAction: () => void;
+    onCloseAutoFocusAction?: (event: Event) => void;
     children?: ReactNode;
 }
 
@@ -39,13 +40,26 @@ export function NoticeDialog({
     tone,
     confirmLabel = "OK",
     onConfirmAction,
+    onCloseAutoFocusAction,
     children,
 }: NoticeDialogProps) {
     const Icon = tone ? TONES[tone].icon : null;
+    const confirmRef = useRef<HTMLButtonElement>(null);
 
     return (
         <AlertDialog open={open}>
-            <AlertDialogContent>
+            <AlertDialogContent
+                onOpenAutoFocus={(event) => {
+                    event.preventDefault();
+                    confirmRef.current?.focus();
+                }}
+                onKeyDown={(event) => {
+                    if (event.key !== "Enter" || event.target instanceof HTMLButtonElement) return;
+                    event.preventDefault();
+                    onConfirmAction();
+                }}
+                onCloseAutoFocus={onCloseAutoFocusAction}
+            >
                 <AlertDialogHeader>
                     <AlertDialogTitle className="flex items-center gap-2">
                         {Icon && tone && <Icon className={cn("h-5 w-5", TONES[tone].className)} />}
@@ -56,7 +70,7 @@ export function NoticeDialog({
                 {children}
                 <AlertDialogFooter>
                     <AlertDialogAction asChild>
-                        <Button type="button" onClick={onConfirmAction}>
+                        <Button ref={confirmRef} type="button" onClick={onConfirmAction}>
                             {confirmLabel}
                         </Button>
                     </AlertDialogAction>

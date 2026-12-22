@@ -9,13 +9,14 @@ import { orderEndpoints } from "@/repository/orderRepository";
 import { productEndpoints } from "@/repository/productRepository";
 import { categoryEndpoints } from "@/repository/categoryRepository";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { CreatedOrderSummary, OrderCreatedDialog } from "./order-created-dialog";
 import { OrderCustomerSection } from "./order-customer-section";
 import { OrderMenuSection } from "./order-menu-section";
 import { OrderSummarySection } from "./order-summary-section";
+import { isDialogOpen } from "./keyboard";
 import { Form } from "@/components/ui";
 import { AlertTriangle } from "lucide-react";
 
@@ -68,6 +69,7 @@ export function OrderForm({ initialData, onSaved }: OrderFormProps) {
     const [categories, setCategories] = useState<Category[]>([]);
     const [createdOrder, setCreatedOrder] = useState<CreatedOrderSummary | null>(null);
     const [formKey, setFormKey] = useState(0);
+    const formRef = useRef<HTMLFormElement>(null);
     const isEditMode = !!initialData?.id;
     const isReadOnly = !!initialData?.isPickedUp;
 
@@ -133,6 +135,17 @@ export function OrderForm({ initialData, onSaved }: OrderFormProps) {
         };
         fetchCategories();
     }, [fetch]);
+
+    useEffect(() => {
+        if (isReadOnly) return;
+        const submitShortcut = (event: KeyboardEvent) => {
+            if (event.key !== "Enter" || !(event.ctrlKey || event.metaKey) || isDialogOpen()) return;
+            event.preventDefault();
+            formRef.current?.querySelector<HTMLButtonElement>('button[type="submit"]')?.click();
+        };
+        document.addEventListener("keydown", submitShortcut);
+        return () => document.removeEventListener("keydown", submitShortcut);
+    }, [isReadOnly]);
 
     const subProducts = useMemo(() => {
         const molhos = categories?.find((c) => c.name === "Molhos" || c.name === "Molho");
@@ -210,7 +223,7 @@ export function OrderForm({ initialData, onSaved }: OrderFormProps) {
 
     return (
         <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)}>
+            <form ref={formRef} onSubmit={form.handleSubmit(onSubmit)}>
                 {isReadOnly && (
                     <div className="mb-4 flex items-center gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-amber-800">
                         <AlertTriangle className="h-5 w-5 flex-shrink-0" />

@@ -32,6 +32,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { UseFormReturn } from "react-hook-form";
 import { OrderFormData } from ".";
+import { focusById, PHONE_INPUT_ID, PRODUCT_SEARCH_ID } from "./keyboard";
 
 interface OrderCustomerSectionProps {
     form: UseFormReturn<OrderFormData>;
@@ -131,7 +132,7 @@ export function OrderCustomerSection({
     };
 
     // Função para buscar cliente por telefone
-    const handleSearchCustomerByPhone = async (phone: string) => {
+    const handleSearchCustomerByPhone = async (phone: string, { advanceFocus = false } = {}) => {
         const cleanPhone = parseNumber(phone);
         lastSearchedPhone.current = cleanPhone;
 
@@ -170,6 +171,7 @@ export function OrderCustomerSection({
                 }
 
                 setCustomerNotFound(false);
+                if (advanceFocus) focusById(PRODUCT_SEARCH_ID);
                 toast({
                     variant: "success",
                     description: "Cliente encontrado!",
@@ -212,11 +214,15 @@ export function OrderCustomerSection({
         form.setValue("addressId", address.id, { shouldDirty: true });
     };
 
-    const searchIfPhoneChanged = () => {
+    const searchIfPhoneChanged = (options?: { advanceFocus: boolean }) => {
         if (isEditMode || isReadOnly || isSearchingCustomer) return;
         const cleanPhone = parseNumber(customerPhone);
+        if (cleanPhone && cleanPhone === lastSearchedPhone.current && selectedCustomer && options?.advanceFocus) {
+            focusById(PRODUCT_SEARCH_ID);
+            return;
+        }
         if (!cleanPhone || cleanPhone === lastSearchedPhone.current) return;
-        handleSearchCustomerByPhone(cleanPhone);
+        handleSearchCustomerByPhone(cleanPhone, options);
     };
 
     // Função para criar novo cliente
@@ -232,7 +238,7 @@ export function OrderCustomerSection({
             setCustomerPhone(cleanPhone);
             setHasSearchedFromUrl(true);
             // Buscar cliente automaticamente
-            handleSearchCustomerByPhone(cleanPhone);
+            handleSearchCustomerByPhone(cleanPhone, { advanceFocus: true });
             // Limpar o query parameter da URL após um pequeno delay
             setTimeout(() => {
                 router.replace("/orders/new", { scroll: false });
@@ -261,6 +267,8 @@ export function OrderCustomerSection({
                                     <div className="space-y-2">
                                         <div className="relative">
                                             <Input
+                                                id={PHONE_INPUT_ID}
+                                                autoFocus={!isEditMode && !isReadOnly && !phoneFromUrl}
                                                 value={formatPhone(customerPhone)}
                                                 onChange={(e) => {
                                                     const rawValue = parseNumber(e.target.value);
@@ -272,10 +280,10 @@ export function OrderCustomerSection({
                                                 onKeyDown={(e) => {
                                                     if (e.key === "Enter") {
                                                         e.preventDefault();
-                                                        searchIfPhoneChanged();
+                                                        searchIfPhoneChanged({ advanceFocus: true });
                                                     }
                                                 }}
-                                                onBlur={searchIfPhoneChanged}
+                                                onBlur={() => searchIfPhoneChanged()}
                                                 placeholder="(00) 00000-0000"
                                                 inputMode="tel"
                                                 disabled={isEditMode || isReadOnly}

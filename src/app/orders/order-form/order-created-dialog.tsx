@@ -2,6 +2,7 @@
 
 import { NoticeDialog } from "@/components/dialogs/notice-dialog";
 import { formatCurrency } from "@/lib/utils";
+import { focusById, PHONE_INPUT_ID } from "./keyboard";
 
 export interface CreatedOrderSummary {
     number: string;
@@ -25,6 +26,10 @@ export function OrderCreatedDialog({ order, onConfirmAction }: OrderCreatedDialo
             description="Enviado para a fila de impressão."
             confirmLabel="OK, novo pedido"
             onConfirmAction={onConfirmAction}
+            onCloseAutoFocusAction={(event) => {
+                event.preventDefault();
+                focusById(PHONE_INPUT_ID);
+            }}
         >
             {order && (
                 <div className="space-y-3">

@@ -227,6 +227,9 @@ export function OrderSummarySection({
                             <>
                                 <ShoppingCart className="mr-2 h-4 w-4" />
                                 {`${isEditingMode ? "Atualizar" : "Finalizar"} Pedido`}
+                                <kbd className="ml-2 rounded border border-primary-foreground/30 px-1.5 font-mono text-xs text-primary-foreground/80">
+                                    Ctrl+Enter
+                                </kbd>
                             </>
                         )}
                     </Button>
