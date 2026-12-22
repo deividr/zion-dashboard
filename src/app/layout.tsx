@@ -1,4 +1,5 @@
-import { SidebarProvider, Toaster } from "@/components/ui";
+import { SidebarProvider } from "@/components/ui/sidebar";
+import { Toaster } from "@/components/ui/toaster";
 import { PrintQueueRunner } from "@/components/printer/print-queue-runner";
 import { AppSidebar } from "@/components/sidebar";
 import { SiteHeader } from "@/components/site-header";
