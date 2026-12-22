@@ -188,6 +188,7 @@ export function createReceipt(data: {
         quantity: number;
         unit: string;
         total: number;
+        sauces?: string[];
     }>;
     subtotal: number;
     deliveryFee?: number;
@@ -269,6 +270,7 @@ export function createReceipt(data: {
         const qty = formatQuantity(item.quantity, item.unit);
         const total = formatCurrency(item.total);
         encoder.line(name.padEnd(nameCol) + qty.padStart(qtyCol) + total.padStart(valueCol));
+        item.sauces?.forEach((sauce) => encoder.line(`  + ${sauce}`.substring(0, width)));
     }
 
     encoder.line("-".repeat(width));

@@ -57,6 +57,11 @@ export function OrderTicketPreview({ data }: OrderTicketPreviewProps) {
                             <span className="col-span-6 truncate">{item.name}</span>
                             <span className="col-span-2 text-right">{formatQuantity(item.quantity, item.unit)}</span>
                             <span className="col-span-4 text-right">{formatCurrency(item.total)}</span>
+                            {item.sauces?.map((sauce) => (
+                                <span key={sauce} className="col-span-12 truncate pl-3">
+                                    + {sauce}
+                                </span>
+                            ))}
                         </div>
                     ))}
                 </div>

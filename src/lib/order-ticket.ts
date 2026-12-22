@@ -15,6 +15,7 @@ export interface OrderTicketData {
         quantity: number;
         unit: string;
         total: number;
+        sauces?: string[];
     }>;
     subtotal: number;
     deliveryFee?: number;
@@ -45,6 +46,7 @@ export function orderToTicketData(order: Order): OrderTicketData {
             name: p.name,
             ...ticketQuantity(p.unityType, p.quantity),
             total: lineTotal(p.unityType, p.price, p.quantity),
+            sauces: p.subProducts?.flatMap((sauce) => sauce.name ?? []),
         })),
         subtotal,
         deliveryFee,
