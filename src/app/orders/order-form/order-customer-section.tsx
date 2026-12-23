@@ -69,6 +69,7 @@ export function OrderCustomerSection({
     const customerId = form.watch("customerId");
     const pickupDate = form.watch("pickupDate");
     const addressId = form.watch("addressId");
+    const selectedAddress = addresses.find((address) => address.id === addressId);
     const isCompactCollapsed = isCollapsed && !!selectedCustomer;
 
     useEffect(() => {
@@ -424,7 +425,15 @@ export function OrderCustomerSection({
                                     >
                                         <FormControl>
                                             <SelectTrigger className="touch:h-11">
-                                                <SelectValue placeholder="Selecione..." />
+                                                <SelectValue placeholder="Selecione...">
+                                                    {selectedAddress ? (
+                                                        `${selectedAddress.street}, ${selectedAddress.number} - ${selectedAddress.neighborhood}`
+                                                    ) : (
+                                                        <span className="text-muted-foreground">
+                                                            Não é entrega (Retirada)
+                                                        </span>
+                                                    )}
+                                                </SelectValue>
                                             </SelectTrigger>
                                         </FormControl>
                                         <SelectContent>

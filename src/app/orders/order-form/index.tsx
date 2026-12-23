@@ -249,7 +249,7 @@ export function OrderForm({ initialData, onSaved }: OrderFormProps) {
                             "flex flex-col gap-4",
                             isReadOnly
                                 ? "mx-auto max-w-3xl"
-                                : "split:grid split:grid-cols-[minmax(0,1fr)_22rem] split:grid-rows-[auto_auto_1fr] split:items-start"
+                                : "split:grid split:grid-cols-[minmax(0,1fr)_clamp(22rem,38cqi,27rem)] split:grid-rows-[auto_auto_1fr] split:items-start"
                         )}
                     >
                         <OrderCustomerSection

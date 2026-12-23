@@ -2,7 +2,13 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui";
 import type { Order } from "@/domains";
 import { cn } from "@/lib/utils";
 import { Printer } from "lucide-react";
-import { PRINT_STATUS_LABELS } from "./print-status-badge";
+
+const LABELS: Record<NonNullable<Order["printStatus"]>, string> = {
+    pending: "Aguardando impressão",
+    printing: "Imprimindo",
+    printed: "Impresso",
+    failed: "Erro na impressão",
+};
 
 const COLORS: Record<NonNullable<Order["printStatus"]>, string> = {
     pending: "text-warning",
@@ -19,10 +25,10 @@ export function PrintStatusIcon({ status }: { status: Order["printStatus"] }) {
             <TooltipTrigger asChild>
                 <span className="inline-flex">
                     <Printer className={cn("h-5 w-5", COLORS[status])} aria-hidden />
-                    <span className="sr-only">{PRINT_STATUS_LABELS[status]}</span>
+                    <span className="sr-only">{LABELS[status]}</span>
                 </span>
             </TooltipTrigger>
-            <TooltipContent>{PRINT_STATUS_LABELS[status]}</TooltipContent>
+            <TooltipContent>{LABELS[status]}</TooltipContent>
         </Tooltip>
     );
 }

@@ -7,7 +7,7 @@ import { useFetchClient } from "@/lib/fetch-client";
 import { Order } from "@/domains";
 import { orderEndpoints } from "@/repository/orderRepository";
 import { OrderForm } from "../order-form";
-import { PrintStatusBadge } from "@/components/printer/print-status-badge";
+import { PrintStatusIcon } from "@/components/printer/print-status-icon";
 import { ReprintOrderButton } from "@/components/printer/reprint-order-button";
 import { Loader2 } from "lucide-react";
 
@@ -76,8 +76,8 @@ export default function EditOrder() {
 
     return (
         <div className="flex flex-col gap-4">
-            <div className="flex items-center justify-end gap-2">
-                <PrintStatusBadge status={order.printStatus} />
+            <div className="flex items-center justify-end gap-3">
+                <PrintStatusIcon status={order.printStatus} />
                 <ReprintOrderButton order={order} onRequested={() => setOrder({ ...order, printStatus: "pending" })} />
             </div>
             <OrderForm initialData={order} onSaved={refreshPrintStatus} />
