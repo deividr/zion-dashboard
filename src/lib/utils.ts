@@ -117,3 +117,11 @@ export async function calculateDistanceFromStore(
         throw new Error("Erro ao calcular distância. Tente novamente.");
     }
 }
+
+export function normalizeText(text: string): string {
+    return text
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .trim();
+}

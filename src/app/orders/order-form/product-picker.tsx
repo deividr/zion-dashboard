@@ -13,6 +13,7 @@ import {
     PopoverContent,
 } from "@/components/ui";
 import { Category, Product } from "@/domains";
+import { normalizeText } from "@/lib/utils";
 import { Command as CommandPrimitive } from "cmdk";
 import { ChevronsUpDown, Search, X } from "lucide-react";
 import { KeyboardEvent, useMemo, useRef, useState } from "react";
@@ -20,13 +21,6 @@ import { focusById, PRODUCT_SEARCH_ID } from "./keyboard";
 import { unitPriceLabel } from "./order-items";
 
 const CATEGORY_ORDER = ["Massas", "Carnes", "Bebidas", "Diversos"];
-
-const normalize = (text: string) =>
-    text
-        .toLowerCase()
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "")
-        .trim();
 
 function groupByCategory(products: Product[], categories: Category[]): [string, Product[]][] {
     const names = new Map(categories.map((c) => [c.id, c.name]));
@@ -69,9 +63,9 @@ export function ProductPicker({
     const isKeyboardSelection = useRef(false);
 
     const filterGroups = (text: string) => {
-        const query = normalize(text);
+        const query = normalizeText(text);
         return groupByCategory(
-            products.filter((p) => normalize(p.name).includes(query)),
+            products.filter((p) => normalizeText(p.name).includes(query)),
             categories
         );
     };

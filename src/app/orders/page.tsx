@@ -2,17 +2,20 @@
 
 import { Button, Input } from "@/components/ui";
 import Calendar23 from "@/components/calendar-23";
+import { Combobox } from "@/components/combobox";
 import { DataTable } from "@/components/data-table";
 import { FullPagination } from "@/components/full-pagination";
+import { Product } from "@/domains";
 import { Order } from "@/domains/order";
 import { useFetchClient } from "@/lib/fetch-client";
 import { useHeaderStore } from "@/stores/header-store";
 import { addDays } from "date-fns";
 import { Plus, Search } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { columns } from "./columns";
 import { orderEndpoints } from "@/repository/orderRepository";
+import { productEndpoints } from "@/repository/productRepository";
 import { DateRange } from "react-day-picker";
 
 export default function Orders() {
@@ -23,6 +26,8 @@ export default function Orders() {
     const [isLoading, setLoading] = useState(true);
     const [page, setPage] = useState(parseInt(params.get("page") || "1"));
     const [search, setSearch] = useState(params.get("search") || "");
+    const [productId, setProductId] = useState(params.get("productId") || "");
+    const [products, setProducts] = useState<Product[]>([]);
     const [pickupStart, setPickupStart] = useState<Date | undefined>(
         pickupStartParam ? new Date(pickupStartParam) : undefined
     );
@@ -49,14 +54,37 @@ export default function Orders() {
                 query.set("search", newSearch);
             }
 
+            if (productId) {
+                query.set("productId", productId);
+            }
+
             router.replace(`?${query.toString()}`);
         },
-        [pickupStart, pickupEnd, router]
+        [pickupStart, pickupEnd, productId, router]
     );
 
     useEffect(() => {
         setTitle(["Pedidos"]);
     }, [setTitle]);
+
+    useEffect(() => {
+        const fetchProducts = async () => {
+            const data = await fetch<{ products: Product[] }>(productEndpoints.listAll());
+            setProducts(data?.products || []);
+        };
+
+        fetchProducts();
+    }, [fetch]);
+
+    const productOptions = useMemo(
+        () => [
+            { value: "", label: "Todos os produtos" },
+            ...products
+                .map((product) => ({ value: product.id as string, label: product.name }))
+                .sort((a, b) => a.label.localeCompare(b.label, "pt-BR")),
+        ],
+        [products]
+    );
 
     useEffect(() => {
         if (!pickupStartParam) {
@@ -84,6 +112,7 @@ export default function Orders() {
                         limit: "10",
                         page: page.toString(),
                         search,
+                        ...(productId && { productId }),
                     }).toString()
                 )
             );
@@ -94,7 +123,7 @@ export default function Orders() {
         };
 
         fetchOrders();
-    }, [page, search, pickupStart, pickupEnd, fetch, buildLink]);
+    }, [page, search, productId, pickupStart, pickupEnd, fetch, buildLink]);
 
     const handleChangePage = (newPage: number) => setPage(newPage);
     const handleChangePickup = (range?: DateRange) => {
@@ -104,13 +133,13 @@ export default function Orders() {
 
     return (
         <div className="flex flex-col gap-10">
-            <div className="flex flex-col gap-4 md:flex-row md:gap-10">
-                <Button onClick={() => router.push("orders/new")} className="md:order-3">
+            <div className="flex flex-col gap-4 lg:flex-row lg:gap-4">
+                <Button onClick={() => router.push("orders/new")} className="lg:order-4">
                     <Plus /> Novo Pedido
                 </Button>
-                <div className="grow md:order-1">
+                <div className="grow lg:order-1">
                     <Input
-                        placeholder="Pesquisar por número, cliente ou produto..."
+                        placeholder="Pesquisar por cliente ou telefone..."
                         icon={Search}
                         value={search}
                         onChange={(e) => {
@@ -119,7 +148,20 @@ export default function Orders() {
                         }}
                     />
                 </div>
-                <div className="md:order-2">
+                <div className="lg:order-2 lg:w-64">
+                    <Combobox
+                        options={productOptions}
+                        value={productId}
+                        onValueChange={(value) => {
+                            setPage(1);
+                            setProductId(value);
+                        }}
+                        searchPlaceholder="Buscar produto..."
+                        emptyText="Nenhum produto encontrado."
+                        className="font-normal"
+                    />
+                </div>
+                <div className="lg:order-3">
                     <Calendar23 range={{ from: pickupStart, to: pickupEnd }} onSelect={handleChangePickup} />
                 </div>
             </div>

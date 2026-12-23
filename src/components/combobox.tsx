@@ -14,7 +14,7 @@ import {
 } from "@/components/ui";
 import * as React from "react";
 
-import { cn } from "@/lib/utils";
+import { cn, normalizeText } from "@/lib/utils";
 import { Check, ChevronsUpDown } from "lucide-react";
 
 interface ComboboxOption {
@@ -49,25 +49,10 @@ export function Combobox({
         return options.find((option) => option.value === value);
     }, [options, value]);
 
-    const handleSelect = React.useCallback(
-        (currentValue: string) => {
-            const selectedOption = options.find((option) => option.label.toLowerCase() === currentValue.toLowerCase());
-
-            if (!selectedOption) return;
-
-            const isSelected = value === selectedOption.value;
-            const newValue = isSelected ? "" : selectedOption.value;
-
-            React.startTransition(() => {
-                setOpen(false);
-
-                if (onValueChange) {
-                    onValueChange(newValue);
-                }
-            });
-        },
-        [options, value, onValueChange]
-    );
+    const handleSelect = (option: ComboboxOption) => {
+        setOpen(false);
+        onValueChange?.(option.value === value ? "" : option.value);
+    };
 
     return (
         <Popover open={open} onOpenChange={setOpen}>
@@ -85,7 +70,11 @@ export function Combobox({
                 </Button>
             </PopoverTrigger>
             <PopoverContent className="w-[var(--radix-popover-trigger-width)] p-0" align="start">
-                <Command>
+                <Command
+                    filter={(_, search, keywords) =>
+                        normalizeText(keywords?.[0] ?? "").includes(normalizeText(search)) ? 1 : 0
+                    }
+                >
                     <CommandInput placeholder={searchPlaceholder} />
                     <CommandList>
                         <CommandEmpty>{emptyText}</CommandEmpty>
@@ -93,7 +82,12 @@ export function Combobox({
                             {options.map((option) => {
                                 const isSelected = value === option.value;
                                 return (
-                                    <CommandItem key={option.value} value={option.label} onSelect={handleSelect}>
+                                    <CommandItem
+                                        key={option.value}
+                                        value={option.value || "all"}
+                                        keywords={[option.label]}
+                                        onSelect={() => handleSelect(option)}
+                                    >
                                         <Check
                                             className={cn("mr-2 h-4 w-4", isSelected ? "opacity-100" : "opacity-0")}
                                         />
