@@ -9,7 +9,7 @@ import { Product } from "@/domains";
 import { Order } from "@/domains/order";
 import { useFetchClient } from "@/lib/fetch-client";
 import { useHeaderStore } from "@/stores/header-store";
-import { addDays } from "date-fns";
+import { addDays, endOfDay, startOfDay } from "date-fns";
 import { Plus, Search } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -107,8 +107,8 @@ export default function Orders() {
             }>(
                 orderEndpoints.list(
                     new URLSearchParams({
-                        pickupDateStart: pickupStart.toISOString(),
-                        pickupDateEnd: pickupEnd.toISOString(),
+                        pickupDateStart: startOfDay(pickupStart).toISOString(),
+                        pickupDateEnd: endOfDay(pickupEnd).toISOString(),
                         limit: "10",
                         page: page.toString(),
                         search,
@@ -127,8 +127,10 @@ export default function Orders() {
 
     const handleChangePage = (newPage: number) => setPage(newPage);
     const handleChangePickup = (range?: DateRange) => {
-        setPickupStart(range?.from ?? new Date());
-        setPickupEnd(range?.to ?? new Date());
+        const from = range?.from ?? new Date();
+        setPage(1);
+        setPickupStart(from);
+        setPickupEnd(range?.to ?? from);
     };
 
     return (
@@ -139,7 +141,7 @@ export default function Orders() {
                 </Button>
                 <div className="grow lg:order-1">
                     <Input
-                        placeholder="Pesquisar por cliente ou telefone..."
+                        placeholder="Pesquisar por número, cliente ou telefone..."
                         icon={Search}
                         value={search}
                         onChange={(e) => {
