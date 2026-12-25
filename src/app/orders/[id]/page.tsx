@@ -7,6 +7,7 @@ import { useFetchClient } from "@/lib/fetch-client";
 import { Order } from "@/domains";
 import { orderEndpoints } from "@/repository/orderRepository";
 import { OrderForm } from "../order-form";
+import { BackToOrdersButton } from "../back-to-orders-button";
 import { PrintStatusIcon } from "@/components/printer/print-status-icon";
 import { ReprintOrderButton } from "@/components/printer/reprint-order-button";
 import { Loader2 } from "lucide-react";
@@ -68,17 +69,24 @@ export default function EditOrder() {
 
     if (!order) {
         return (
-            <div className="flex h-64 items-center justify-center">
+            <div className="flex h-64 flex-col items-center justify-center gap-4">
                 <p className="text-muted-foreground">Pedido não encontrado</p>
+                <BackToOrdersButton />
             </div>
         );
     }
 
     return (
         <div className="flex flex-col gap-4">
-            <div className="flex items-center justify-end gap-3">
-                <PrintStatusIcon status={order.printStatus} />
-                <ReprintOrderButton order={order} onRequested={() => setOrder({ ...order, printStatus: "pending" })} />
+            <div className="flex items-center justify-between gap-3">
+                <BackToOrdersButton />
+                <div className="flex items-center gap-3">
+                    <PrintStatusIcon status={order.printStatus} />
+                    <ReprintOrderButton
+                        order={order}
+                        onRequested={() => setOrder({ ...order, printStatus: "pending" })}
+                    />
+                </div>
             </div>
             <OrderForm initialData={order} onSaved={refreshPrintStatus} />
         </div>
