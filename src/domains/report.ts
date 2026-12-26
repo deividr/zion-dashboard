@@ -26,6 +26,13 @@ export interface CategorySales {
     sales: number;
 }
 
+export interface CustomerSales {
+    customerId: string;
+    name: string;
+    orders: number;
+    sales: number;
+}
+
 export interface SalesReport {
     start: string;
     end: string;
@@ -34,4 +41,5 @@ export interface SalesReport {
     days: DailySales[];
     products: ProductSales[];
     categories: CategorySales[];
+    customers?: CustomerSales[];
 }

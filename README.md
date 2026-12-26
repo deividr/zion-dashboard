@@ -190,47 +190,47 @@ docker run -p 3000:3000 zion-dashboard
 
 ### 🔥 Urgente
 
-- [ ] **Os endereços não estão sendo salvos** - Investigar problema na função `onSubmitAddress` no `address-section.tsx`
-- [ ] Validar se o customer.id está sendo passado corretamente para a API
+- [x] **Os endereços não estão sendo salvos** - Investigar problema na função `onSubmitAddress` no `address-section.tsx`
+- [x] Validar se o customer.id está sendo passado corretamente para a API
 
 ### 🎯 Funcionalidades Core
 
-- [ ] **Melhorar UX de Endereços**
-    - [ ] Loading indicator ao pesquisar endereço por CEP
-    - [ ] Validação: impedir endereços duplicados no mesmo CEP para o mesmo cliente
-    - [ ] Confirmação visual quando endereço for salvo com sucesso
-- [ ] **Sistema de Pedidos**
-    - [ ] Implementar criação de novos pedidos (página `/orders/new`)
-    - [ ] Melhorar filtros e busca na listagem de pedidos
-    - [ ] Adicionar status de entrega/pickup nos pedidos
-- [ ] **Dashboard Principal**
-    - [ ] Implementar homepage com métricas e widgets
-    - [ ] Gráficos de vendas por período
-    - [ ] Resumo de pedidos pendentes
+- [x] **Melhorar UX de Endereços**
+    - [x] Loading indicator ao pesquisar endereço por CEP
+    - [x] Validação: impedir endereços duplicados no mesmo CEP para o mesmo cliente
+    - [x] Confirmação visual quando endereço for salvo com sucesso
+- [x] **Sistema de Pedidos**
+    - [x] Implementar criação de novos pedidos (página `/orders/new`)
+    - [x] Melhorar filtros e busca na listagem de pedidos
+    - [x] Adicionar status de entrega/pickup nos pedidos
+- [x] **Dashboard Principal**
+    - [x] Implementar homepage com métricas e widgets
+    - [x] Gráficos de vendas por período
+    - [x] Resumo de pedidos pendentes
 
 ### 🔧 Melhorias Técnicas
 
 - [ ] **Performance**
-    - [ ] Implementar paginação server-side nas listagens
+    - [ ] Implementar paginação server-side nas listagens (pedidos e clientes prontos; falta produtos)
     - [ ] Otimizar queries e carregamento de dados, usando o TanStack
     - [ ] Adicionar cache para dados estáticos (categorias, etc.)
-- [ ] **UX/UI**
-    - [ ] Implementar skeleton loading em todas as páginas
-    - [ ] Melhorar responsividade mobile
-    - [ ] Adicionar dark mode
-    - [ ] Implementar breadcrumbs dinâmicos
+- [x] **UX/UI**
+    - [x] Implementar skeleton loading em todas as páginas
+    - [x] Melhorar responsividade mobile
+    - [x] Adicionar dark mode
+    - [x] Implementar breadcrumbs dinâmicos
 
 - [ ] **Validações e Segurança**
     - [ ] Validação de formulários mais robusta
-    - [ ] Tratamento de erro global
+    - [x] Tratamento de erro global
     - [ ] Logs de auditoria para ações críticas
 
 ### 📱 Funcionalidades Futuras
 
-- [ ] **Relatórios**
-    - [ ] Relatório de vendas por período
-    - [ ] Relatório de clientes mais ativos
-    - [ ] Análise de produtos mais vendidos
+- [x] **Relatórios**
+    - [x] Relatório de vendas por período
+    - [x] Relatório de clientes mais ativos
+    - [x] Análise de produtos mais vendidos
 - [ ] **Integração**
     - [ ] API de correios para frete automático
     - [ ] Integração com WhatsApp para notificações

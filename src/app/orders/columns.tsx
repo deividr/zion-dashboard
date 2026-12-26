@@ -1,6 +1,7 @@
 "use client";
 
 import { Order } from "@/domains";
+import { OrderPickupIcon } from "./order-pickup-icon";
 import { PrintStatusIcon } from "@/components/printer/print-status-icon";
 import { formatPhone } from "@/lib/utils";
 import { ColumnDef } from "@tanstack/react-table";
@@ -31,8 +32,13 @@ export const columns: ColumnDef<Order>[] = [
         header: "Geladeira",
     },
     {
+        accessorKey: "isPickedUp",
+        header: () => <span className="sr-only">Situação</span>,
+        cell: ({ row }) => <OrderPickupIcon isPickedUp={!!row.original.isPickedUp} />,
+    },
+    {
         accessorKey: "printStatus",
-        header: () => <span className="sr-only">Status</span>,
+        header: () => <span className="sr-only">Impressão</span>,
         cell: ({ row }) => <PrintStatusIcon status={row.original.printStatus} />,
     },
 ];

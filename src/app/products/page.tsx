@@ -36,17 +36,22 @@ export default function Products() {
             const dataCategories = await fetch<Category[]>(categoryEndpoints.list());
             setCategories(dataCategories || []);
         };
-        fetchCategories();
+        fetchCategories().catch((error) => console.error("Erro ao carregar categorias:", error));
     }, [setCategories, fetch]);
 
     useEffect(() => {
         setLoading(true);
         const fetchProducts = async () => {
-            const dataProducts = await fetch<{
-                products: Product[];
-            }>(productEndpoints.listAll());
-            setAllProducts(dataProducts?.products || []);
-            setLoading(false);
+            try {
+                const dataProducts = await fetch<{
+                    products: Product[];
+                }>(productEndpoints.listAll());
+                setAllProducts(dataProducts?.products || []);
+            } catch (error) {
+                console.error("Erro ao carregar produtos:", error);
+            } finally {
+                setLoading(false);
+            }
         };
 
         fetchProducts();
@@ -75,7 +80,7 @@ export default function Products() {
 
     return (
         <div className="flex flex-col gap-10">
-            <div className="flex gap-10">
+            <div className="flex flex-col gap-4 sm:flex-row sm:gap-10">
                 <div className="grow">
                     <Input
                         placeholder="Pesquisar por produto..."

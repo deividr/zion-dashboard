@@ -7,10 +7,11 @@ import { useFetchClient } from "@/lib/fetch-client";
 import { Order } from "@/domains";
 import { orderEndpoints } from "@/repository/orderRepository";
 import { OrderForm } from "../order-form";
+import { OrderPickupButton } from "../order-pickup-button";
 import { BackToOrdersButton } from "../back-to-orders-button";
 import { PrintStatusIcon } from "@/components/printer/print-status-icon";
 import { ReprintOrderButton } from "@/components/printer/reprint-order-button";
-import { Loader2 } from "lucide-react";
+import { FormSkeleton } from "@/components/form-skeleton";
 
 const PRINT_STATUS_POLL_MS = 4000;
 
@@ -43,11 +44,16 @@ export default function EditOrder() {
     }, [id, fetch, setTitle]);
 
     const refreshPrintStatus = useCallback(async () => {
-        const result = await fetch<Order>(orderEndpoints.get(id as string)).catch(() => null);
+        const result = await fetch<Order>(orderEndpoints.get(id as string), { isBackground: true }).catch(() => null);
         if (result) {
             setOrder((current) => (current ? { ...current, printStatus: result.printStatus } : result));
         }
     }, [id, fetch]);
+
+    const reloadOrder = async () => {
+        const result = await fetch<Order>(orderEndpoints.get(id as string));
+        if (result) setOrder(result);
+    };
 
     const isQueued = order?.printStatus === "pending" || order?.printStatus === "printing";
     useEffect(() => {
@@ -58,11 +64,9 @@ export default function EditOrder() {
 
     if (isLoading) {
         return (
-            <div className="flex h-64 items-center justify-center">
-                <div className="text-center">
-                    <Loader2 className="mx-auto mb-4 h-8 w-8 animate-spin text-primary" />
-                    <p className="text-muted-foreground">Carregando pedido...</p>
-                </div>
+            <div className="flex flex-col gap-4">
+                <FormSkeleton />
+                <FormSkeleton />
             </div>
         );
     }
@@ -78,17 +82,18 @@ export default function EditOrder() {
 
     return (
         <div className="flex flex-col gap-4">
-            <div className="flex items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-3">
                 <BackToOrdersButton />
-                <div className="flex items-center gap-3">
+                <div className="flex flex-wrap items-center gap-3">
                     <PrintStatusIcon status={order.printStatus} />
                     <ReprintOrderButton
                         order={order}
                         onRequested={() => setOrder({ ...order, printStatus: "pending" })}
                     />
+                    <OrderPickupButton order={order} onChangedAction={reloadOrder} />
                 </div>
             </div>
-            <OrderForm initialData={order} onSaved={refreshPrintStatus} />
+            <OrderForm key={String(!!order.isPickedUp)} initialData={order} onSaved={refreshPrintStatus} />
         </div>
     );
 }

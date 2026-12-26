@@ -3,6 +3,8 @@ import { Toaster } from "@/components/ui/toaster";
 import { PrintQueueRunner } from "@/components/printer/print-queue-runner";
 import { AppSidebar } from "@/components/sidebar";
 import { SiteHeader } from "@/components/site-header";
+import { THEME_COOKIE } from "@/lib/theme";
+import { cn } from "@/lib/utils";
 import { ClerkProvider } from "@clerk/nextjs";
 import { auth } from "@clerk/nextjs/server";
 import type { Metadata } from "next";
@@ -37,10 +39,11 @@ export default async function RootLayout({
     const { sessionId } = await auth();
     const cookieStore = await cookies();
     const defaultOpen = cookieStore.get("sidebar_state")?.value === "true";
+    const isDark = cookieStore.get(THEME_COOKIE)?.value === "dark";
 
     return (
         <ClerkProvider dynamic={true}>
-            <html lang="en" className={`${geistSans.variable} ${geistMono.variable}`}>
+            <html lang="pt-BR" className={cn(geistSans.variable, geistMono.variable, isDark && "dark")}>
                 <body className="font-sans antialiased">
                     {sessionId ? (
                         <SidebarProvider defaultOpen={defaultOpen}>

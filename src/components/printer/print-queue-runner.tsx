@@ -48,6 +48,7 @@ export function PrintQueueRunner() {
             fetchRef.current(orderEndpoints.printResult(id), {
                 method: "POST",
                 body: JSON.stringify({ success }),
+                isBackground: true,
             });
 
         // "idle" waits the poll interval; "printed" claims the next order at once to drain a backlog.
@@ -61,7 +62,10 @@ export function PrintQueueRunner() {
                 return "idle";
             }
 
-            const order = await fetchRef.current<Order>(orderEndpoints.claimPrint(), { method: "POST" });
+            const order = await fetchRef.current<Order>(orderEndpoints.claimPrint(), {
+                method: "POST",
+                isBackground: true,
+            });
             setState("active");
             if (!order?.id) return "idle";
 

@@ -1,8 +1,10 @@
 "use client";
 
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui";
+import { Skeleton, Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui";
 import { ColumnDef, flexRender, getCoreRowModel, useReactTable } from "@tanstack/react-table";
 import { usePathname, useRouter } from "next/navigation";
+
+const SKELETON_ROWS = 10;
 
 interface DataTableProps<TData, TValue> {
     columns: ColumnDef<TData, TValue>[];
@@ -43,14 +45,16 @@ export function DataTable<TData extends DataRow, TValue>({ columns, data, isLoad
                 </TableHeader>
                 <TableBody>
                     {isLoading ? (
-                        <TableRow>
-                            <TableCell colSpan={columns.length} className="h-24 text-center">
-                                <div className="flex items-center justify-center">
-                                    <div className="h-6 w-6 animate-spin rounded-full border-2 border-primary border-t-transparent"></div>
-                                    <span className="ml-2">Carregando...</span>
-                                </div>
-                            </TableCell>
-                        </TableRow>
+                        Array.from({ length: SKELETON_ROWS }, (_, row) => (
+                            <TableRow key={row}>
+                                {columns.map((_, column) => (
+                                    <TableCell key={column}>
+                                        <Skeleton className="h-5 w-full max-w-48" />
+                                        {row === 0 && column === 0 && <span className="sr-only">Carregando...</span>}
+                                    </TableCell>
+                                ))}
+                            </TableRow>
+                        ))
                     ) : table.getRowModel().rows?.length ? (
                         table.getRowModel().rows.map((row) => (
                             <TableRow
@@ -69,7 +73,7 @@ export function DataTable<TData extends DataRow, TValue>({ columns, data, isLoad
                     ) : (
                         <TableRow>
                             <TableCell colSpan={columns.length} className="h-24 text-center">
-                                No results.
+                                Nenhum resultado encontrado.
                             </TableCell>
                         </TableRow>
                     )}

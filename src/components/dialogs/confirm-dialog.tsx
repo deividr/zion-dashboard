@@ -20,6 +20,7 @@ interface ConfirmDialogProps {
     onConfirmAction: () => void;
     confirmLabel?: string;
     cancelLabel?: string;
+    confirmVariant?: "default" | "destructive";
     isLoading?: boolean;
     trigger?: ReactNode;
     open?: boolean;
@@ -32,6 +33,7 @@ export function ConfirmDialog({
     onConfirmAction,
     confirmLabel = "Continuar",
     cancelLabel = "Cancelar",
+    confirmVariant = "destructive",
     isLoading = false,
     trigger,
     open,
@@ -48,7 +50,7 @@ export function ConfirmDialog({
                 <AlertDialogFooter>
                     <AlertDialogCancel>{cancelLabel}</AlertDialogCancel>
                     <AlertDialogAction asChild>
-                        <Button variant="destructive" type="button" onClick={onConfirmAction} disabled={isLoading}>
+                        <Button variant={confirmVariant} type="button" onClick={onConfirmAction} disabled={isLoading}>
                             {confirmLabel}
                         </Button>
                     </AlertDialogAction>

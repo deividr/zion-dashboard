@@ -102,6 +102,8 @@ export function AddressForm({
             }
         }
 
+        data.distance = Math.ceil(data.distance);
+
         if (customer.id) {
             const url = address?.id
                 ? customerEndpoints.address(customer.id, address.id)
@@ -142,11 +144,6 @@ export function AddressForm({
                     formEditAddress.setValue("state", data.state);
                     formEditAddress.clearErrors("cep");
                     setCepValidated(true);
-
-                    toast({
-                        variant: "success",
-                        description: "CEP encontrado! Dados preenchidos automaticamente.",
-                    });
                 } catch {
                     formEditAddress.setError("cep", {
                         type: "manual",
@@ -173,7 +170,10 @@ export function AddressForm({
 
     return (
         <Sheet open={isOpen} onOpenChange={onOpenChangeAction}>
-            <SheetContent className="min-w-[540px] overflow-y-auto">
+            <SheetContent
+                className="w-full overflow-y-auto sm:min-w-[540px]"
+                onInteractOutside={(event) => event.preventDefault()}
+            >
                 <SheetHeader className="space-y-4 pb-6">
                     <div className="flex items-center space-x-3">
                         <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10">
@@ -396,7 +396,7 @@ export function AddressForm({
                                                                 e.target.value === "" ? 0 : Number(e.target.value);
                                                             field.onChange(value);
                                                         }}
-                                                        placeholder="0.0"
+                                                        placeholder="0"
                                                         className="w-full"
                                                     />
                                                 </FormControl>

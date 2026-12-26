@@ -22,6 +22,8 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui";
+import { FormSkeleton } from "@/components/form-skeleton";
+import { RecordUnavailable } from "@/components/record-unavailable";
 import { CardHeaderWithIcon } from "@/components/card-header-with-icon";
 import { Category } from "@/domains";
 import { Product, productSchema, UnityType } from "@/domains/product";
@@ -44,6 +46,7 @@ export default function ProductDetail() {
     const router = useRouter();
     const { id } = useParams();
     const [product, setProduct] = useState<Product | null>(null);
+    const [hasLoadError, setHasLoadError] = useState(false);
     const [categories, setCategories] = useState<Category[]>([]);
     const [loading, setLoading] = useState<boolean>(false);
     const [uploadingImage, setUploadingImage] = useState<boolean>(false);
@@ -89,7 +92,7 @@ export default function ProductDetail() {
             });
             setProduct(data);
         };
-        fetchProduct();
+        fetchProduct().catch(() => setHasLoadError(true));
     }, [id, form, fetch]);
 
     useEffect(() => {
@@ -97,7 +100,7 @@ export default function ProductDetail() {
             const dataCategories = await fetch<Category[]>(categoryEndpoints.list());
             setCategories(dataCategories || []);
         };
-        fetchCategories();
+        fetchCategories().catch((error) => console.error("Erro ao carregar categorias:", error));
     }, [fetch, setCategories]);
 
     const onSubmit = async (values: Product) => {
@@ -253,7 +256,8 @@ export default function ProductDetail() {
         });
     };
 
-    if (!product) return <div>Loading...</div>;
+    if (hasLoadError) return <RecordUnavailable message="Não foi possível carregar este produto." />;
+    if (!product) return <FormSkeleton />;
 
     const currentName = form.watch("name");
     const productInitials =

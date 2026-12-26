@@ -16,7 +16,8 @@ import {
     useSidebar,
 } from "@/components/ui";
 import { useClerk } from "@clerk/nextjs";
-import { ChevronsUpDown, LogOut } from "lucide-react";
+import { toggleTheme } from "@/lib/theme";
+import { ChevronsUpDown, LogOut, Moon, Sun } from "lucide-react";
 
 export function NavUser() {
     const { signOut, user } = useClerk();
@@ -63,6 +64,12 @@ export function NavUser() {
                             </div>
                         </DropdownMenuLabel>
                         <DropdownMenuSeparator />
+                        <DropdownMenuItem onClick={toggleTheme}>
+                            <Moon className="dark:hidden" />
+                            <span className="dark:hidden">Tema escuro</span>
+                            <Sun className="hidden dark:block" />
+                            <span className="hidden dark:block">Tema claro</span>
+                        </DropdownMenuItem>
                         <DropdownMenuItem onClick={() => signOut()}>
                             <LogOut />
                             Log out

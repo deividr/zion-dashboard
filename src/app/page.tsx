@@ -2,9 +2,11 @@
 
 import { CategorySalesCard } from "@/components/reports/category-sales-card";
 import { DailySalesCard } from "@/components/reports/daily-sales-card";
+import { PendingOrdersCard } from "@/components/reports/pending-orders-card";
 import { ProductsSoldCard } from "@/components/reports/products-sold-card";
 import { ReportPeriodFilter } from "@/components/reports/report-period-filter";
 import { SummaryCards } from "@/components/reports/summary-cards";
+import { TopCustomersCard } from "@/components/reports/top-customers-card";
 import { Skeleton } from "@/components/ui";
 import { SalesReport } from "@/domains";
 import { useFetchClient } from "@/lib/fetch-client";
@@ -48,6 +50,7 @@ export default function Home() {
 
     return (
         <div className="flex flex-col gap-6">
+            <PendingOrdersCard />
             <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
                 <div>
                     <h1 className="text-2xl font-semibold">Visão geral</h1>
@@ -74,6 +77,7 @@ export default function Home() {
                         </div>
                         <CategorySalesCard categories={report.categories} totalSales={report.summary.productSales} />
                     </div>
+                    <TopCustomersCard customers={report.customers ?? []} />
                 </>
             )}
         </div>

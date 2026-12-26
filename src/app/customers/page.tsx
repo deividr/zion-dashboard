@@ -30,13 +30,18 @@ export default function Customers() {
     useEffect(() => {
         setLoading(true);
         const fetchCustomers = async () => {
-            const data = await fetch<{
-                customers: Customer[];
-                pagination: { total: number };
-            }>(customerEndpoints.list(page, search));
-            setCustomers(data?.customers || []);
-            setTotalPage(data?.pagination.total || 0);
-            setLoading(false);
+            try {
+                const data = await fetch<{
+                    customers: Customer[];
+                    pagination: { total: number };
+                }>(customerEndpoints.list(page, search));
+                setCustomers(data?.customers || []);
+                setTotalPage(data?.pagination.total || 0);
+            } catch (error) {
+                console.error("Erro ao carregar clientes:", error);
+            } finally {
+                setLoading(false);
+            }
         };
 
         fetchCustomers();
@@ -63,7 +68,7 @@ export default function Customers() {
 
     return (
         <div className="flex flex-col gap-10">
-            <div className="flex gap-10">
+            <div className="flex flex-col gap-4 sm:flex-row sm:gap-10">
                 <div className="relative grow">
                     <Input
                         placeholder="Pesquisar por cliente..."
