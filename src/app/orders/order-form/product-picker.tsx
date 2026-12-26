@@ -157,7 +157,7 @@ export function ProductPicker({
                 </PopoverAnchor>
                 <PopoverContent
                     align="start"
-                    className="w-[var(--radix-popover-trigger-width)] p-0"
+                    className="w-[var(--radix-popover-trigger-width)] p-0 data-[state=closed]:hidden"
                     onOpenAutoFocus={(event) => event.preventDefault()}
                     onCloseAutoFocus={(event) => event.preventDefault()}
                     onInteractOutside={(event) => {
